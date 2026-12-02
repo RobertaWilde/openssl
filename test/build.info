@@ -1397,7 +1397,33 @@ IF[{- !$disabled{tests} -}]
       SOURCE[fake-cipher]=fake-cipher.ld
       GENERATE[fake-cipher.ld]=../util/providers.num
     ENDIF
+
+    # Loadable test providers that all offer the same digest, used by
+    # provider_priority_test to exercise provider priority resolution.
+    MODULES{noinst}=priprov1 priprov2 priprov3
+    SOURCE[priprov1]=p_priprov.c
+    SOURCE[priprov2]=p_priprov.c
+    SOURCE[priprov3]=p_priprov.c
+    INCLUDE[priprov1]=../include
+    INCLUDE[priprov2]=../include
+    INCLUDE[priprov3]=../include
+    DEPEND[priprov1]=../libcrypto
+    DEPEND[priprov2]=../libcrypto
+    DEPEND[priprov3]=../libcrypto
+    IF[{- defined $target{shared_defflag} -}]
+      SOURCE[priprov1]=priprov1.ld
+      SOURCE[priprov2]=priprov2.ld
+      SOURCE[priprov3]=priprov3.ld
+      GENERATE[priprov1.ld]=../util/providers.num
+      GENERATE[priprov2.ld]=../util/providers.num
+      GENERATE[priprov3.ld]=../util/providers.num
+    ENDIF
   ENDIF
+
+  PROGRAMS{noinst}=provider_priority_test
+  SOURCE[provider_priority_test]=provider_priority_test.c
+  INCLUDE[provider_priority_test]=../include ../apps/include
+  DEPEND[provider_priority_test]=../libcrypto libtestutil.a
   IF[{- $disabled{module} || !$target{dso_scheme} -}]
     DEFINE[provider_test]=NO_PROVIDER_MODULE
     DEFINE[prov_config_test]=NO_PROVIDER_MODULE

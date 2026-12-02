@@ -24,6 +24,9 @@ typedef struct {
     OSSL_provider_init_fn *init;
     STACK_OF(INFOPAIR) *parameters;
     unsigned int is_fallback : 1;
+    /* Algorithm resolution priority, see OSSL_PROVIDER_set_priority() */
+    int priority;
+    unsigned int priority_set : 1;
 } OSSL_PROVIDER_INFO;
 
 extern const OSSL_PROVIDER_INFO ossl_predefined_providers[];

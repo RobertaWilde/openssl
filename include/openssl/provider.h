@@ -87,6 +87,28 @@ int OSSL_PROVIDER_add_builtin(OSSL_LIB_CTX *, const char *name,
 /* Information */
 const char *OSSL_PROVIDER_get0_name(const OSSL_PROVIDER *prov);
 
+/*-
+ * Explicit algorithm resolution priority.
+ *
+ * When several loaded providers offer an implementation of the same
+ * algorithm and a fetch does not otherwise disambiguate them (via a
+ * property query), the implementation from the provider with the highest
+ * explicitly set priority is selected.  If several providers share the
+ * highest explicitly set priority for the same algorithm, the fetch fails
+ * with an error instead of silently picking one of them.
+ *
+ * Providers without an explicitly set priority are treated as having
+ * priority 0 and keep the historical first-come-first-served resolution
+ * among themselves.
+ *
+ * OSSL_PROVIDER_set_priority() should be called right after loading the
+ * provider, before any algorithm fetch, to ensure deterministic results.
+ * OSSL_PROVIDER_get_priority() returns the configured priority, 0 if none
+ * was set, and -1 if |prov| is NULL.
+ */
+int OSSL_PROVIDER_set_priority(OSSL_PROVIDER *prov, int priority);
+int OSSL_PROVIDER_get_priority(const OSSL_PROVIDER *prov);
+
 #ifdef __cplusplus
 }
 #endif

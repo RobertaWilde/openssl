@@ -73,6 +73,8 @@ int ossl_provider_doall_activated(OSSL_LIB_CTX *,
 /* Getters for other library functions */
 const char *ossl_provider_name(const OSSL_PROVIDER *prov);
 const DSO *ossl_provider_dso(const OSSL_PROVIDER *prov);
+int ossl_provider_priority(const OSSL_PROVIDER *prov);
+int ossl_provider_priority_is_set(const OSSL_PROVIDER *prov);
 const char *ossl_provider_module_name(const OSSL_PROVIDER *prov);
 const char *ossl_provider_module_path(const OSSL_PROVIDER *prov);
 const OSSL_DISPATCH *ossl_provider_get0_dispatch(const OSSL_PROVIDER *prov);

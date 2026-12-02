@@ -8,6 +8,7 @@
  */
 
 #include <string.h>
+#include <limits.h>
 #include <openssl/trace.h>
 #include <openssl/err.h>
 #include <openssl/conf.h>
@@ -201,7 +202,8 @@ static int prov_already_activated(const char *name,
  */
 static int provider_conf_activate(OSSL_LIB_CTX *libctx, const char *name,
     const char *value, const char *path,
-    int soft, const CONF *cnf)
+    int soft, int priority, int priority_set,
+    const CONF *cnf)
 {
     PROVIDER_CONF_GLOBAL *pcgbl
         = ossl_lib_ctx_get_data(libctx, OSSL_LIB_CTX_PROVIDER_CONF_INDEX);
@@ -234,6 +236,9 @@ static int provider_conf_activate(OSSL_LIB_CTX *libctx, const char *name,
                 ERR_clear_error();
             return (soft == 0) ? -1 : 0;
         }
+
+        if (priority_set)
+            OSSL_PROVIDER_set_priority(prov, priority);
 
         if (path != NULL)
             ossl_provider_set_module_path(prov, path);
@@ -286,6 +291,29 @@ static int provider_conf_parse_bool_setting(const char *confname,
     return 1;
 }
 
+static int provider_conf_parse_priority_setting(const char *confname,
+    const char *confvalue, int *val)
+{
+    char *endptr = NULL;
+    long prio;
+
+    if (confvalue == NULL || *confvalue == '\0') {
+        ERR_raise_data(ERR_LIB_CRYPTO, CRYPTO_R_PROVIDER_SECTION_ERROR,
+            "directive %s requires a numeric value", confname);
+        return 0;
+    }
+    prio = strtol(confvalue, &endptr, 10);
+    if (endptr == confvalue || *endptr != '\0'
+        || prio < INT_MIN || prio > INT_MAX) {
+        ERR_raise_data(ERR_LIB_CRYPTO, CRYPTO_R_PROVIDER_SECTION_ERROR,
+            "directive %s set to unrecognized value %s",
+            confname, confvalue);
+        return 0;
+    }
+    *val = (int)prio;
+    return 1;
+}
+
 static int provider_conf_load(OSSL_LIB_CTX *libctx, const char *name,
     const char *value, const CONF *cnf)
 {
@@ -294,6 +322,7 @@ static int provider_conf_load(OSSL_LIB_CTX *libctx, const char *name,
     int soft = 0;
     const char *path = NULL;
     int activate = 0;
+    int priority = 0, priority_set = 0;
     int ok = 0;
     int added = 0;
 
@@ -333,16 +362,26 @@ static int provider_conf_load(OSSL_LIB_CTX *libctx, const char *name,
             if (!provider_conf_parse_bool_setting(confname,
                     confvalue, &activate))
                 return 0;
+        } else if (strcmp(confname, "priority") == 0) {
+            if (!provider_conf_parse_priority_setting(confname,
+                    confvalue, &priority))
+                return 0;
+            priority_set = 1;
         }
     }
 
     if (activate) {
-        ok = provider_conf_activate(libctx, name, value, path, soft, cnf);
+        ok = provider_conf_activate(libctx, name, value, path, soft,
+            priority, priority_set, cnf);
     } else {
         OSSL_PROVIDER_INFO entry;
 
         memset(&entry, 0, sizeof(entry));
         ok = 1;
+        if (priority_set) {
+            entry.priority = priority;
+            entry.priority_set = 1;
+        }
         if (name != NULL) {
             entry.name = OPENSSL_strdup(name);
             if (entry.name == NULL)
@@ -355,7 +394,9 @@ static int provider_conf_load(OSSL_LIB_CTX *libctx, const char *name,
         }
         if (ok)
             ok = provider_conf_params(NULL, &entry, NULL, value, cnf);
-        if (ok >= 1 && (entry.path != NULL || entry.parameters != NULL)) {
+        if (ok >= 1
+            && (entry.path != NULL || entry.parameters != NULL
+                || entry.priority_set)) {
             ok = ossl_provider_info_add_to_store(libctx, &entry);
             added = ok;
         }

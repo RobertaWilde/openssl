@@ -280,6 +280,20 @@ activate this setting, while a value of 0, no, false, or off (again in lower or
 uppercase) will disable this setting.  Any other value will produce an error.
 Note this setting defaults to off if not provided
 
+=item B<priority>
+
+Assigns an explicit algorithm resolution priority (an integer) to the
+provider.  When several loaded providers offer an implementation of the
+same algorithm and a fetch does not otherwise disambiguate them (for
+example with a property query), the implementation from the provider with
+the highest priority is selected, independently of the order in which the
+providers were loaded.  If several providers share the highest explicitly
+configured priority for the same algorithm, the fetch fails with an error
+instead of silently picking one of them.  Providers without a configured
+priority are treated as having priority 0 and keep the historical
+first-come-first-served resolution among themselves.  See also
+L<OSSL_PROVIDER_set_priority(3)>.
+
 =back
 
 All parameters in the section as well as sub-sections are made

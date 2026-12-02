@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <openssl/crypto.h>
+#include <openssl/err.h>
 #include <openssl/provider.h>
 #include "internal/property.h"
 #include "internal/provider.h"
@@ -745,8 +746,9 @@ int ossl_method_store_fetch(OSSL_METHOD_STORE *store,
     IMPLEMENTATION *impl, *best_impl = NULL;
     OSSL_PROPERTY_LIST *pq = NULL, *p2 = NULL;
     const OSSL_PROVIDER *prov = prov_rw != NULL ? *prov_rw : NULL;
+    const OSSL_PROVIDER *conflict_prov = NULL;
     int ret = 0;
-    int j, best = -1, score, optional;
+    int j, best = -1, score, prio, best_prio = 0, conflict = 0;
     STORED_ALGORITHMS *sa;
 
     if (nid <= 0 || method == NULL || store == NULL)
@@ -805,7 +807,17 @@ int ossl_method_store_fetch(OSSL_METHOD_STORE *store,
      * If the requested provider is NULL, then any provider will do,
      * otherwise we should try to find the one that matches the requested
      * provider.  Note that providers are given implicit preference via the
-     * ordering of the implementation stack
+     * ordering of the implementation stack, unless explicit provider
+     * priorities say otherwise.
+     *
+     * Among implementations that match equally well, the one offered by
+     * the provider with the highest priority wins.  If the best priority
+     * is shared by implementations from several providers and at least one
+     * of them had its priority explicitly configured, the resolution is
+     * ambiguous and fails with an error rather than silently picking one.
+     * Providers without an explicitly configured priority are treated as
+     * having priority 0 and keep the historical first-come-first-served
+     * resolution among themselves.
      */
     if (pq == NULL) {
         for (j = 0; j < sk_IMPLEMENTATION_num(alg->impls); j++) {
@@ -813,21 +825,31 @@ int ossl_method_store_fetch(OSSL_METHOD_STORE *store,
             if (impl == NULL || impl->archived == 1)
                 continue;
 
-            if (prov == NULL || impl->provider == prov) {
+            if (prov != NULL && impl->provider != prov)
+                continue;
+
+            if (best_impl == NULL) {
                 best_impl = impl;
+                best_prio = ossl_provider_priority(impl->provider);
                 ret = 1;
-                break;
+                continue;
+            }
+            prio = ossl_provider_priority(impl->provider);
+            if (prio > best_prio) {
+                best_impl = impl;
+                best_prio = prio;
+                conflict = 0;
+            } else if (prio == best_prio
+                && impl->provider != best_impl->provider
+                && (ossl_provider_priority_is_set(impl->provider)
+                    || ossl_provider_priority_is_set(best_impl->provider))) {
+                conflict = 1;
+                conflict_prov = impl->provider;
             }
         }
         goto fin;
     }
 
-    /*
-     * If there are optional properties specified
-     * then run the search again, and select the provider that matches the
-     * most options
-     */
-    optional = ossl_property_has_optional(pq);
     for (j = 0; j < sk_IMPLEMENTATION_num(alg->impls); j++) {
         impl = sk_IMPLEMENTATION_value(alg->impls, j);
         if (impl != NULL
@@ -837,13 +859,35 @@ int ossl_method_store_fetch(OSSL_METHOD_STORE *store,
             if (score > best) {
                 best_impl = impl;
                 best = score;
+                best_prio = ossl_provider_priority(impl->provider);
+                conflict = 0;
                 ret = 1;
-                if (!optional)
-                    goto fin;
+            } else if (score == best && best_impl != NULL) {
+                prio = ossl_provider_priority(impl->provider);
+                if (prio > best_prio) {
+                    best_impl = impl;
+                    best_prio = prio;
+                    conflict = 0;
+                } else if (prio == best_prio
+                    && impl->provider != best_impl->provider
+                    && (ossl_provider_priority_is_set(impl->provider)
+                        || ossl_provider_priority_is_set(best_impl->provider))) {
+                    conflict = 1;
+                    conflict_prov = impl->provider;
+                }
             }
         }
     }
 fin:
+    if (conflict) {
+        ERR_raise_data(ERR_LIB_CRYPTO, CRYPTO_R_AMBIGUOUS_PROVIDER_PRIORITY,
+            "providers %s and %s offer the same algorithm with the same "
+            "explicitly configured priority %d",
+            ossl_provider_name(best_impl->provider),
+            ossl_provider_name(conflict_prov), best_prio);
+        ret = 0;
+        best_impl = NULL;
+    }
     if (ret) {
         *method = best_impl->method.method;
         if (prov_rw != NULL)

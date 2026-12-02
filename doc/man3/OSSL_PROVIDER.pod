@@ -12,7 +12,8 @@ OSSL_PROVIDER_query_operation, OSSL_PROVIDER_unquery_operation,
 OSSL_PROVIDER_get0_provider_ctx, OSSL_PROVIDER_get0_dispatch,
 OSSL_PROVIDER_add_builtin, OSSL_PROVIDER_get0_name, OSSL_PROVIDER_get_capabilities,
 OSSL_PROVIDER_add_conf_parameter, OSSL_PROVIDER_get_conf_parameters,
-OSSL_PROVIDER_conf_get_bool, OSSL_PROVIDER_self_test
+OSSL_PROVIDER_conf_get_bool, OSSL_PROVIDER_self_test,
+OSSL_PROVIDER_set_priority, OSSL_PROVIDER_get_priority
 - provider routines
 
 =head1 SYNOPSIS
@@ -55,6 +56,9 @@ OSSL_PROVIDER_conf_get_bool, OSSL_PROVIDER_self_test
                                ossl_provider_init_fn *init_fn);
 
  const char *OSSL_PROVIDER_get0_name(const OSSL_PROVIDER *prov);
+
+ int OSSL_PROVIDER_set_priority(OSSL_PROVIDER *prov, int priority);
+ int OSSL_PROVIDER_get_priority(const OSSL_PROVIDER *prov);
 
  int OSSL_PROVIDER_get_capabilities(const OSSL_PROVIDER *prov,
                                     const char *capability,
@@ -206,6 +210,25 @@ to 0 or 1 otherwise. If the array is not cacheable then it is assumed to
 have a short lifetime.
 
 OSSL_PROVIDER_get0_name() returns the name of the given provider.
+
+OSSL_PROVIDER_set_priority() assigns an explicit algorithm resolution
+I<priority> to the provider I<prov>.  When several loaded providers offer
+an implementation of the same algorithm and a fetch does not otherwise
+disambiguate them (for example with a property query), the implementation
+from the provider with the highest explicitly set priority is selected,
+independently of the order in which the providers were loaded.  If several
+providers share the highest explicitly set priority for the same
+algorithm, the fetch fails with the error
+B<CRYPTO_R_AMBIGUOUS_PROVIDER_PRIORITY> instead of silently picking one
+of them.  Providers without an explicitly set priority are treated as
+having priority 0 and keep the historical first-come-first-served
+resolution among themselves.  The priority should be set right after
+loading the provider, before any algorithm fetch, to ensure deterministic
+results.  The same effect can be achieved with the C<priority>
+configuration file directive, see L<config(5)>.
+
+OSSL_PROVIDER_get_priority() returns the priority assigned to the provider
+I<prov>, 0 if none was assigned, and -1 if I<prov> is NULL.
 
 OSSL_PROVIDER_get_capabilities() provides information about the capabilities
 supported by the provider specified in I<prov> with the capability name

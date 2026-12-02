@@ -33,6 +33,19 @@ OpenSSL 4.2
 
 ### Changes between 4.1 and 4.2 [xx XXX xxxx]
 
+ * Added explicit control over provider algorithm resolution priority.
+   Providers can be assigned a priority with the new `priority` provider
+   configuration directive or the new `OSSL_PROVIDER_set_priority()`
+   function.  When several providers offer the same algorithm, the
+   implementation from the highest priority provider is selected
+   deterministically regardless of provider load order, and conflicting
+   equal priorities are reported as an error instead of silently picking
+   one.  The provider that actually supplied a fetched algorithm remains
+   queryable with `EVP_MD_get0_provider()` and friends, and the new
+   `OSSL_PROVIDER_get_priority()` reports the configured priority.
+
+   *The OpenSSL team*
+
  * Added parameter name pointers for faster `OSSL_PARAM` decoding.
 
    *Dr Paul Dale*

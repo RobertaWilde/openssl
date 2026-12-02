@@ -1376,6 +1376,9 @@ static void list_provider_info(void)
         const char *provname = OSSL_PROVIDER_get0_name(prov);
 
         BIO_printf(bio_out, "  %s\n", provname);
+        if (verbose)
+            BIO_printf(bio_out, "    priority: %d\n",
+                OSSL_PROVIDER_get_priority(prov));
 
         /* Query the "known" information parameters, the order matches below */
         params[0] = OSSL_PARAM_construct_utf8_ptr(OSSL_PROV_PARAM_name,

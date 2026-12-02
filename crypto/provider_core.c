@@ -144,6 +144,8 @@ struct ossl_provider_st {
     /* Flag bits */
     unsigned int flag_initialized : 1;
     unsigned int flag_activated : 1;
+    /* Set when the provider priority was explicitly configured */
+    unsigned int flag_priority_set : 1;
 
     /* Getting and setting the flags require synchronization */
     CRYPTO_RWLOCK *flag_lock;
@@ -152,6 +154,14 @@ struct ossl_provider_st {
     CRYPTO_REF_COUNT refcnt;
     CRYPTO_RWLOCK *activatecnt_lock; /* For the activatecnt counter */
     int activatecnt;
+    /*
+     * Algorithm resolution priority.  Higher values win when several
+     * providers offer the same algorithm.  Only meaningful when
+     * flag_priority_set is 1; providers without an explicitly set
+     * priority are treated as having priority 0 and take part in the
+     * historical first-come-first-served resolution.
+     */
+    int priority;
     char *name;
     char *path;
     DSO *module;
@@ -617,6 +627,11 @@ OSSL_PROVIDER *ossl_provider_new(OSSL_LIB_CTX *libctx, const char *name,
     if (!ossl_provider_set_module_path(prov, template.path)) {
         ossl_provider_free(prov);
         return NULL;
+    }
+
+    if (template.priority_set) {
+        prov->priority = template.priority;
+        prov->flag_priority_set = 1;
     }
 
     prov->libctx = libctx;
@@ -1732,6 +1747,39 @@ int OSSL_PROVIDER_available(OSSL_LIB_CTX *libctx, const char *name)
 const char *ossl_provider_name(const OSSL_PROVIDER *prov)
 {
     return prov->name;
+}
+
+/*
+ * The priority is read lock-free during algorithm resolution.  Callers are
+ * expected to set it before any fetch takes place, just like provider
+ * configuration parameters.
+ */
+int ossl_provider_priority(const OSSL_PROVIDER *prov)
+{
+    return prov->priority;
+}
+
+int ossl_provider_priority_is_set(const OSSL_PROVIDER *prov)
+{
+    return prov->flag_priority_set;
+}
+
+int OSSL_PROVIDER_set_priority(OSSL_PROVIDER *prov, int priority)
+{
+    if (prov == NULL)
+        return 0;
+
+    prov->priority = priority;
+    prov->flag_priority_set = 1;
+    return 1;
+}
+
+int OSSL_PROVIDER_get_priority(const OSSL_PROVIDER *prov)
+{
+    if (prov == NULL)
+        return -1;
+
+    return prov->priority;
 }
 
 const DSO *ossl_provider_dso(const OSSL_PROVIDER *prov)
