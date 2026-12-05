@@ -1,0 +1,563 @@
+"make" depend && "make" _tests
+make[1]: Entering directory '/home/dev/feedback/uid69548'
+make[1]: Leaving directory '/home/dev/feedback/uid69548'
+make[1]: Entering directory '/home/dev/feedback/uid69548'
+rm -f fuzz/asn1-test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o fuzz/asn1-test \
+	fuzz/asn1-test-bin-asn1.o fuzz/asn1-test-bin-fuzz_rand.o \
+	fuzz/asn1-test-bin-test-corpus.o \
+	test/mfail/asn1-test-bin-mfail.o \
+	libssl.a libcrypto.a -ldl -pthread 
+rm -f fuzz/dtlsserver-test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o fuzz/dtlsserver-test \
+	fuzz/dtlsserver-test-bin-dtlsserver.o \
+	fuzz/dtlsserver-test-bin-fuzz_rand.o \
+	fuzz/dtlsserver-test-bin-test-corpus.o \
+	test/mfail/dtlsserver-test-bin-mfail.o \
+	libssl.a libcrypto.a -ldl -pthread 
+rm -f fuzz/quic-rcidm-test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o fuzz/quic-rcidm-test \
+	fuzz/quic-rcidm-test-bin-fuzz_rand.o \
+	fuzz/quic-rcidm-test-bin-quic-rcidm.o \
+	fuzz/quic-rcidm-test-bin-test-corpus.o \
+	test/mfail/quic-rcidm-test-bin-mfail.o \
+	libssl.a libcrypto.a -ldl -pthread 
+rm -f fuzz/server-test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o fuzz/server-test \
+	fuzz/server-test-bin-fuzz_rand.o \
+	fuzz/server-test-bin-server.o \
+	fuzz/server-test-bin-test-corpus.o \
+	test/mfail/server-test-bin-mfail.o \
+	libssl.a libcrypto.a -ldl -pthread 
+rm -f test/buildtest_c_aes
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_aes \
+	test/buildtest_c_aes-bin-buildtest_aes.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_async
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_async \
+	test/buildtest_c_async-bin-buildtest_async.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_blowfish
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_blowfish \
+	test/buildtest_c_blowfish-bin-buildtest_blowfish.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_buffer
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_buffer \
+	test/buildtest_c_buffer-bin-buildtest_buffer.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_camellia
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_camellia \
+	test/buildtest_c_camellia-bin-buildtest_camellia.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_cmac
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_cmac \
+	test/buildtest_c_cmac-bin-buildtest_cmac.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_conf_api
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_conf_api \
+	test/buildtest_c_conf_api-bin-buildtest_conf_api.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_conftypes
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_conftypes \
+	test/buildtest_c_conftypes-bin-buildtest_conftypes.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_core
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_core \
+	test/buildtest_c_core-bin-buildtest_core.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_core_dispatch
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_core_dispatch \
+	test/buildtest_c_core_dispatch-bin-buildtest_core_dispatch.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_core_object
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_core_object \
+	test/buildtest_c_core_object-bin-buildtest_core_object.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_cryptoerr_legacy
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_cryptoerr_legacy \
+	test/buildtest_c_cryptoerr_legacy-bin-buildtest_cryptoerr_legacy.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_decoder
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_decoder \
+	test/buildtest_c_decoder-bin-buildtest_decoder.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_des
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_des \
+	test/buildtest_c_des-bin-buildtest_des.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_dsa
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_dsa \
+	test/buildtest_c_dsa-bin-buildtest_dsa.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_e_os2
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_e_os2 \
+	test/buildtest_c_e_os2-bin-buildtest_e_os2.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ebcdic
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ebcdic \
+	test/buildtest_c_ebcdic-bin-buildtest_ebcdic.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ecdh
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ecdh \
+	test/buildtest_c_ecdh-bin-buildtest_ecdh.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ech
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ech \
+	test/buildtest_c_ech-bin-buildtest_ech.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_fips_names
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_fips_names \
+	test/buildtest_c_fips_names-bin-buildtest_fips_names.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_hpke
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_hpke \
+	test/buildtest_c_hpke-bin-buildtest_hpke.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_http
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_http \
+	test/buildtest_c_http-bin-buildtest_http.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_idea
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_idea \
+	test/buildtest_c_idea-bin-buildtest_idea.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_indicator
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_indicator \
+	test/buildtest_c_indicator-bin-buildtest_indicator.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_kdf
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_kdf \
+	test/buildtest_c_kdf-bin-buildtest_kdf.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_macros
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_macros \
+	test/buildtest_c_macros-bin-buildtest_macros.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_md4
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_md4 \
+	test/buildtest_c_md4-bin-buildtest_md4.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_md5
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_md5 \
+	test/buildtest_c_md5-bin-buildtest_md5.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_mdc2
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_mdc2 \
+	test/buildtest_c_mdc2-bin-buildtest_mdc2.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ml_kem
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ml_kem \
+	test/buildtest_c_ml_kem-bin-buildtest_ml_kem.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_modes
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_modes \
+	test/buildtest_c_modes-bin-buildtest_modes.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_objects
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_objects \
+	test/buildtest_c_objects-bin-buildtest_objects.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ossl_typ
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ossl_typ \
+	test/buildtest_c_ossl_typ-bin-buildtest_ossl_typ.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_param_build
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_param_build \
+	test/buildtest_c_param_build-bin-buildtest_param_build.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_params
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_params \
+	test/buildtest_c_params-bin-buildtest_params.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_pem
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_pem \
+	test/buildtest_c_pem-bin-buildtest_pem.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_pem2
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_pem2 \
+	test/buildtest_c_pem2-bin-buildtest_pem2.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_posix_time
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_posix_time \
+	test/buildtest_c_posix_time-bin-buildtest_posix_time.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_provider
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_provider \
+	test/buildtest_c_provider-bin-buildtest_provider.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_rand
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_rand \
+	test/buildtest_c_rand-bin-buildtest_rand.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_rc2
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_rc2 \
+	test/buildtest_c_rc2-bin-buildtest_rc2.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_rc4
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_rc4 \
+	test/buildtest_c_rc4-bin-buildtest_rc4.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ripemd
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ripemd \
+	test/buildtest_c_ripemd-bin-buildtest_ripemd.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_rsa
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_rsa \
+	test/buildtest_c_rsa-bin-buildtest_rsa.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_seed
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_seed \
+	test/buildtest_c_seed-bin-buildtest_seed.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_self_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_self_test \
+	test/buildtest_c_self_test-bin-buildtest_self_test.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_sha
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_sha \
+	test/buildtest_c_sha-bin-buildtest_sha.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_srtp
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_srtp \
+	test/buildtest_c_srtp-bin-buildtest_srtp.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ssl2
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ssl2 \
+	test/buildtest_c_ssl2-bin-buildtest_ssl2.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ssl3
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ssl3 \
+	test/buildtest_c_ssl3-bin-buildtest_ssl3.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_sslerr_legacy
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_sslerr_legacy \
+	test/buildtest_c_sslerr_legacy-bin-buildtest_sslerr_legacy.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_stack
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_stack \
+	test/buildtest_c_stack-bin-buildtest_stack.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_store
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_store \
+	test/buildtest_c_store-bin-buildtest_store.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_symhacks
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_symhacks \
+	test/buildtest_c_symhacks-bin-buildtest_symhacks.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_thread
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_thread \
+	test/buildtest_c_thread-bin-buildtest_thread.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_tls1
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_tls1 \
+	test/buildtest_c_tls1-bin-buildtest_tls1.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_ts
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_ts \
+	test/buildtest_c_ts-bin-buildtest_ts.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_txt_db
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_txt_db \
+	test/buildtest_c_txt_db-bin-buildtest_txt_db.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_types
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_types \
+	test/buildtest_c_types-bin-buildtest_types.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/buildtest_c_whrlpool
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/buildtest_c_whrlpool \
+	test/buildtest_c_whrlpool-bin-buildtest_whrlpool.o \
+	-lssl -lcrypto -ldl -pthread 
+rm -f test/ca_internals_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/ca_internals_test \
+	apps/ca_internals_test-bin-ca.o \
+	apps/lib/ca_internals_test-bin-app_libctx.o \
+	apps/lib/ca_internals_test-bin-app_provider.o \
+	apps/lib/ca_internals_test-bin-app_rand.o \
+	apps/lib/ca_internals_test-bin-app_x509.o \
+	apps/lib/ca_internals_test-bin-apps.o \
+	apps/lib/ca_internals_test-bin-apps_ui.o \
+	apps/lib/ca_internals_test-bin-fmt.o \
+	test/ca_internals_test-bin-ca_internals_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/cipher_overhead_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/cipher_overhead_test \
+	test/cipher_overhead_test-bin-cipher_overhead_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/dtls13_internal_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/dtls13_internal_test \
+	test/dtls13_internal_test-bin-dtls13_internal_test.o \
+	test/helpers/dtls13_internal_test-bin-ssltestlib.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/dtls_multithread_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/dtls_multithread_test \
+	test/dtls_multithread_test-bin-dtls_multithread_test.o \
+	test/helpers/dtls_multithread_test-bin-ssltestlib.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/dtlstest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/dtlstest \
+	test/dtlstest-bin-dtlstest.o \
+	test/helpers/dtlstest-bin-ssltestlib.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/ech_corrupt_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/ech_corrupt_test \
+	test/ech_corrupt_test-bin-ech_corrupt_test.o \
+	test/helpers/ech_corrupt_test-bin-ssltestlib.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/ext_internal_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/ext_internal_test \
+	test/ext_internal_test-bin-ext_internal_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/libctx_config_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/libctx_config_test \
+	test/libctx_config_test-bin-libctx_config_test.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/priority_queue_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/priority_queue_test \
+	test/priority_queue_test-bin-priority_queue_test.o \
+	libssl.a test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/quic_ackm_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/quic_ackm_test \
+	test/quic_ackm_test-bin-cc_dummy.o \
+	test/quic_ackm_test-bin-quic_ackm_test.o \
+	libssl.a test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/quic_cc_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/quic_cc_test \
+	test/quic_cc_test-bin-quic_cc_test.o \
+	libssl.a test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/quic_cfq_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/quic_cfq_test \
+	test/quic_cfq_test-bin-quic_cfq_test.o \
+	libssl.a test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/quic_client_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quic_client_test \
+	test/quic_client_test-bin-quic_client_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/quic_fifd_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quic_fifd_test \
+	test/quic_fifd_test-bin-cc_dummy.o \
+	test/quic_fifd_test-bin-quic_fifd_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/quic_memfail_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quic_memfail_test \
+	test/quic_memfail_test-bin-quic_memfail_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/quic_qlog_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quic_qlog_test \
+	test/quic_qlog_test-bin-quic_qlog_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/quic_srt_gen_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quic_srt_gen_test \
+	test/helpers/quic_srt_gen_test-bin-noisydgrambio.o \
+	test/helpers/quic_srt_gen_test-bin-pktsplitbio.o \
+	test/helpers/quic_srt_gen_test-bin-quictestlib.o \
+	test/helpers/quic_srt_gen_test-bin-ssltestlib.o \
+	test/quic_srt_gen_test-bin-quic_srt_gen_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/quic_txp_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quic_txp_test \
+	test/quic_txp_test-bin-cc_dummy.o \
+	test/quic_txp_test-bin-quic_txp_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/quic_txpim_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/quic_txpim_test \
+	test/quic_txpim_test-bin-quic_txpim_test.o \
+	libssl.a test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/quicapitest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/quicapitest \
+	test/helpers/quicapitest-bin-noisydgrambio.o \
+	test/helpers/quicapitest-bin-pktsplitbio.o \
+	test/helpers/quicapitest-bin-quictestlib.o \
+	test/helpers/quicapitest-bin-ssltestlib.o \
+	test/quicapitest-bin-quicapitest.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/recordlentest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/recordlentest \
+	test/helpers/recordlentest-bin-ssltestlib.o \
+	test/recordlentest-bin-recordlentest.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/rio_notifier_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/rio_notifier_test \
+	test/rio_notifier_test-bin-rio_notifier_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/rpktest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/rpktest \
+	test/helpers/rpktest-bin-ssltestlib.o \
+	test/rpktest-bin-rpktest.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/safe_math_test_no_builtin
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/safe_math_test_no_builtin \
+	test/safe_math_test_no_builtin-bin-safe_math_test.o \
+	test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/servername_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/servername_test \
+	test/helpers/servername_test-bin-ssltestlib.o \
+	test/servername_test-bin-servername_test.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/ssl_ctx_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/ssl_ctx_test \
+	test/ssl_ctx_test-bin-ssl_ctx_test.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/ssl_old_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/ssl_old_test \
+	test/helpers/ssl_old_test-bin-predefined_dhparams.o \
+	test/ssl_old_test-bin-ssl_old_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/ssl_test_ctx_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/ssl_test_ctx_test \
+	test/helpers/ssl_test_ctx_test-bin-ssl_test_ctx.o \
+	test/ssl_test_ctx_test-bin-ssl_test_ctx_test.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/sslbuffertest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/sslbuffertest \
+	test/helpers/sslbuffertest-bin-ssltestlib.o \
+	test/sslbuffertest-bin-sslbuffertest.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/sslcorrupttest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/sslcorrupttest \
+	test/helpers/sslcorrupttest-bin-ssltestlib.o \
+	test/sslcorrupttest-bin-sslcorrupttest.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/statem_clnt_construct_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/statem_clnt_construct_test \
+	test/statem_clnt_construct_test-bin-statem_clnt_construct_test.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/tls13ccstest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/tls13ccstest \
+	test/helpers/tls13ccstest-bin-ssltestlib.o \
+	test/tls13ccstest-bin-tls13ccstest.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+rm -f test/tls13encryptiontest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/tls13encryptiontest \
+	test/tls13encryptiontest-bin-tls13encryptiontest.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/tls13ticket_test
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla   \
+	-o test/tls13ticket_test \
+	test/helpers/tls13ticket_test-bin-ssltestlib.o \
+	test/tls13ticket_test-bin-tls13tickettest.o \
+	libssl.a test/libtestutil.a libcrypto.a -ldl -pthread 
+rm -f test/uitest
+${LDCMD:-gcc} -pthread -m64 -Wa,--noexecstack -Wall -O0 -g -DPEDANTIC -pedantic -Wno-long-long -DUNUSEDRESULT_DEBUG -Wall -Wmissing-declarations -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wswitch -Wsign-compare -Wshadow -Wformat -Wtype-limits -Wundef -Werror -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith -Wfloat-conversion -Wvla -L.   \
+	-o test/uitest \
+	apps/lib/uitest-bin-apps_ui.o test/uitest-bin-uitest.o \
+	-lssl test/libtestutil.a -lcrypto -ldl -pthread 
+"make" run_tests
+make[2]: Entering directory '/home/dev/feedback/uid69548'
+( SRCTOP=. \
+  BLDTOP=. \
+  PERL="/usr/bin/perl" \
+  FIPSKEY="f4556650ac31d35461610bac4ed81b1a181b2d8a43ea2854cbae22ca74560813" \
+  EXE_EXT= \
+  /usr/bin/perl ./test/run_tests.pl test_app_s_client )
+Using HARNESS_JOBS=16
+
+[03:20:27] 00-prep_fipsmodule_cnf.t .. skipped: FIPS module config file only supported in a fips build
+[03:20:27]
+Files=1, Tests=0,  0 wallclock secs ( 0.00 usr  0.00 sys +  0.09 cusr  0.01 csys =  0.10 CPU)
+Result: NOTESTS
+[03:20:28] 20-test_app_s_client.t .. ok      361 ms ( 0.00 usr  0.00 sys +  0.21 cusr  0.10 csys =  0.31 CPU)
+[03:20:28]
+All tests successful.
+Files=1, Tests=5,  1 wallclock secs ( 0.01 usr  0.00 sys +  0.21 cusr  0.10 csys =  0.32 CPU)
+Result: PASS
+make[2]: Leaving directory '/home/dev/feedback/uid69548'
+make[1]: Leaving directory '/home/dev/feedback/uid69548'

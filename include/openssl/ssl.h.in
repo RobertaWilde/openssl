@@ -1832,6 +1832,58 @@ __owur X509 *SSL_get1_peer_certificate(const SSL *s);
 #endif
 #endif
 
+/*
+ * STARTTLS upgrade state.
+ *
+ * STARTTLS is an application-protocol upgrade: the server advertises support
+ * in its plaintext capability response, the client then issues the protocol
+ * specific upgrade command, and finally a TLS handshake is performed.  An
+ * active attacker can strip the advertisement, reject the upgrade command,
+ * or terminate the connection during the handshake.  Applications must not
+ * continue with plaintext authentication data after any of those outcomes.
+ *
+ * The state below records the server's declared capabilities, the
+ * capabilities actually negotiated, the capabilities the client required,
+ * the number of upgrade attempts and the resulting failure/downgrade flags
+ * for one SSL connection.
+ *
+ * Capability values are application-defined bit masks.  Bit zero is reserved
+ * for the generic TLS upgrade offered by STARTTLS protocols.
+ */
+#define SSL_STARTTLS_CAPABILITY_TLS (UINT64_C(1) << 0)
+
+typedef struct ssl_starttls_state_st {
+    /* The SSL connection this record belongs to. */
+    const SSL *session;
+    /* Capabilities advertised by the server in the plaintext exchange. */
+    uint64_t declared_capabilities;
+    /* Capabilities confirmed by the application protocol and TLS handshake. */
+    uint64_t negotiated_capabilities;
+    /* Capabilities the client required before starting the upgrade. */
+    uint64_t required_capabilities;
+    /* Number of attempts made on this connection. */
+    unsigned int upgrade_attempts;
+    /* The upgrade did not complete. */
+    unsigned int upgrade_failed;
+    /* A declared, required capability was not negotiated. */
+    unsigned int downgraded;
+    /* The upgrade completed and the negotiated capabilities are sufficient. */
+    unsigned int upgrade_complete;
+} SSL_STARTTLS_STATE;
+
+__owur int SSL_starttls_set_declared_capabilities(SSL *s,
+    uint64_t capabilities);
+__owur int SSL_starttls_upgrade_begin(SSL *s, uint64_t required_capabilities);
+__owur int SSL_starttls_upgrade_complete(SSL *s,
+    uint64_t negotiated_capabilities);
+void SSL_starttls_upgrade_fail(SSL *s);
+__owur int SSL_starttls_get_state(const SSL *s, SSL_STARTTLS_STATE *state);
+__owur int SSL_starttls_is_downgraded(const SSL *s);
+__owur int SSL_starttls_must_abort(const SSL *s);
+__owur int SSL_starttls_check_downgrade(uint64_t declared_capabilities,
+    uint64_t negotiated_capabilities,
+    uint64_t required_capabilities);
+
 __owur STACK_OF(X509) *SSL_get_peer_cert_chain(const SSL *s);
 
 __owur int SSL_CTX_get_verify_mode(const SSL_CTX *ctx);

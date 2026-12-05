@@ -397,12 +397,21 @@ static int state_machine(SSL_CONNECTION *s, int server)
         { "tls::role", OSSL_USDT_STRING(s->server ? "server" : "client") });
 
     if (!SSL_in_init(ssl) || SSL_in_before(ssl)) {
+        SSL_STARTTLS_RECORD saved_starttls = s->starttls;
+
         /*
          * If we are stateless then we already called SSL_clear() - don't do
          * it again and clear the STATELESS flag itself.
          */
         if ((s->s3.flags & TLS1_FLAGS_STATELESS) == 0 && !SSL_clear(ssl))
             return -1;
+        /*
+         * SSL_clear() starts a fresh handshake, but a STARTTLS upgrade begins
+         * before the handshake and must survive this internal reset.  An
+         * explicit SSL_clear() still clears the record, which is consistent
+         * with starting a fresh connection.
+         */
+        s->starttls = saved_starttls;
     }
 #ifndef OPENSSL_NO_SCTP
     if (SSL_CONNECTION_IS_DTLS(s) && BIO_dgram_is_sctp(SSL_get_wbio(ssl))) {

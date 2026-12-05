@@ -120,6 +120,9 @@ static int ech_no_outer_sni = 0;
 static SSL_SESSION *psksess = NULL;
 
 static void print_stuff(BIO *berr, SSL *con, int full);
+static int starttls_prepare(SSL *con, int declared, const char *protocol);
+static int starttls_mark_complete(SSL *con);
+static void starttls_report_failure(SSL *con);
 #ifndef OPENSSL_NO_OCSP
 static int ocsp_resp_cb(SSL *s, void *arg);
 static void print_ocsp_response(BIO *bp, OCSP_RESPONSE *rsp);
@@ -2702,20 +2705,36 @@ re_start:
         (void)BIO_flush(fbio);
         BIO_pop(fbio);
         BIO_free(fbio);
-        if (!foundit)
-            BIO_puts(bio_err,
-                "Didn't find STARTTLS in server response,"
-                " trying anyway...\n");
+        if (!starttls_prepare(con, foundit,
+                starttls_proto == PROTO_LMTP ? "LMTP" : "SMTP"))
+            goto shut;
         BIO_puts(sbio, "STARTTLS\r\n");
-        BIO_read(sbio, sbuf, BUFSIZZ);
+        mbuf_len = BIO_read(sbio, sbuf, BUFSIZZ - 1);
+        if (mbuf_len <= 0)
+            goto shut;
+        sbuf[mbuf_len] = '\0';
+        if (OPENSSL_strncasecmp(sbuf, "220", 3) != 0) {
+            SSL_starttls_upgrade_fail(con);
+            BIO_printf(bio_err, "STARTTLS command rejected: %s", sbuf);
+            goto shut;
+        }
     } break;
     case PROTO_POP3: {
-        BIO_read(sbio, mbuf, BUFSIZZ);
+        if (BIO_read(sbio, mbuf, BUFSIZZ) <= 0)
+            goto shut;
+        if (!starttls_prepare(con, 1, "POP3"))
+            goto shut;
         BIO_puts(sbio, "STLS\r\n");
-        mbuf_len = BIO_read(sbio, sbuf, BUFSIZZ);
-        if (mbuf_len < 0) {
+        mbuf_len = BIO_read(sbio, sbuf, BUFSIZZ - 1);
+        if (mbuf_len <= 0) {
             BIO_puts(bio_err, "BIO_read failed\n");
             goto end;
+        }
+        sbuf[mbuf_len] = '\0';
+        if (OPENSSL_strncasecmp(sbuf, "+OK", 3) != 0) {
+            SSL_starttls_upgrade_fail(con);
+            BIO_printf(bio_err, "STARTTLS command rejected: %s", sbuf);
+            goto shut;
         }
     } break;
     case PROTO_IMAP: {
@@ -2740,12 +2759,18 @@ re_start:
         (void)BIO_flush(fbio);
         BIO_pop(fbio);
         BIO_free(fbio);
-        if (!foundit)
-            BIO_printf(bio_err,
-                "Didn't find STARTTLS in server response,"
-                " trying anyway...\n");
+        if (!starttls_prepare(con, foundit, "IMAP"))
+            goto shut;
         BIO_printf(sbio, ". STARTTLS\r\n");
-        BIO_read(sbio, sbuf, BUFSIZZ);
+        mbuf_len = BIO_read(sbio, sbuf, BUFSIZZ - 1);
+        if (mbuf_len <= 0)
+            goto shut;
+        sbuf[mbuf_len] = '\0';
+        if (strstr(sbuf, "OK") == NULL && strstr(sbuf, "ok") == NULL) {
+            SSL_starttls_upgrade_fail(con);
+            BIO_printf(bio_err, "STARTTLS command rejected: %s", sbuf);
+            goto shut;
+        }
     } break;
     case PROTO_FTP: {
         BIO *fbio = BIO_new(BIO_f_buffer());
@@ -2762,8 +2787,18 @@ re_start:
         (void)BIO_flush(fbio);
         BIO_pop(fbio);
         BIO_free(fbio);
+        if (!starttls_prepare(con, 1, "FTP"))
+            goto shut;
         BIO_printf(sbio, "AUTH TLS\r\n");
-        BIO_read(sbio, sbuf, BUFSIZZ);
+        mbuf_len = BIO_read(sbio, sbuf, BUFSIZZ - 1);
+        if (mbuf_len <= 0)
+            goto shut;
+        sbuf[mbuf_len] = '\0';
+        if (OPENSSL_strncasecmp(sbuf, "234", 3) != 0) {
+            SSL_starttls_upgrade_fail(con);
+            BIO_printf(bio_err, "STARTTLS command rejected: %s", sbuf);
+            goto shut;
+        }
     } break;
     case PROTO_XMPP:
     case PROTO_XMPP_SERVER: {
@@ -2789,6 +2824,8 @@ re_start:
 
             mbuf[seen] = '\0';
         }
+        if (!starttls_prepare(con, 1, "XMPP"))
+            goto shut;
         BIO_puts(sbio,
             "<starttls xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>");
         seen = BIO_read(sbio, sbuf, BUFSIZZ - 1);
@@ -2816,9 +2853,16 @@ re_start:
         };
         int bytes;
 
+        if (!SSL_starttls_upgrade_begin(con, SSL_STARTTLS_CAPABILITY_TLS)) {
+            BIO_puts(bio_err, "Unable to start Telnet STARTTLS upgrade\n");
+            goto shut;
+        }
         /* Telnet server should demand we issue START_TLS */
         bytes = BIO_read(sbio, mbuf, BUFSIZZ);
         if (bytes != 3 || memcmp(mbuf, tls_do, 3) != 0)
+            goto shut;
+        if (!SSL_starttls_set_declared_capabilities(con,
+                SSL_STARTTLS_CAPABILITY_TLS))
             goto shut;
         /* Agree to issue START_TLS and send the FOLLOWS sub-command */
         BIO_write(sbio, tls_will, 3);
@@ -2838,6 +2882,8 @@ re_start:
             goto end;
         }
         BIO_push(fbio, sbio);
+        if (!starttls_prepare(con, 1, "IRC"))
+            goto shut;
         BIO_printf(fbio, "STARTTLS\r\n");
         (void)BIO_flush(fbio);
         width = SSL_get_fd(con) + 1;
@@ -2915,6 +2961,10 @@ re_start:
         int pos;
         unsigned char *packet = (unsigned char *)sbuf;
 
+        if (!SSL_starttls_upgrade_begin(con, SSL_STARTTLS_CAPABILITY_TLS)) {
+            BIO_puts(bio_err, "Unable to start MySQL STARTTLS upgrade\n");
+            goto shut;
+        }
         /* Receiving Initial Handshake packet. */
         bytes = BIO_read(sbio, packet, BUFSIZZ);
         if (bytes < 0) {
@@ -2964,6 +3014,9 @@ re_start:
             BIO_puts(bio_err, "MySQL server does not support SSL.\n");
             goto shut;
         }
+        if (!SSL_starttls_set_declared_capabilities(con,
+                SSL_STARTTLS_CAPABILITY_TLS))
+            goto shut;
 
         /* Sending SSL Handshake packet. */
         BIO_write(sbio, ssl_req, sizeof(ssl_req));
@@ -2976,6 +3029,8 @@ re_start:
         };
         int bytes;
 
+        if (!starttls_prepare(con, 1, "PostgreSQL"))
+            goto shut;
         /* Send SSLRequest packet */
         BIO_write(sbio, ssl_request, 8);
         (void)BIO_flush(sbio);
@@ -3011,10 +3066,8 @@ re_start:
         (void)BIO_flush(fbio);
         BIO_pop(fbio);
         BIO_free(fbio);
-        if (!foundit)
-            BIO_puts(bio_err,
-                "Didn't find STARTTLS in server response,"
-                " trying anyway...\n");
+        if (!starttls_prepare(con, foundit, "NNTP"))
+            goto shut;
         BIO_puts(sbio, "STARTTLS\r\n");
         mbuf_len = BIO_read(sbio, mbuf, BUFSIZZ - 1);
         if (mbuf_len < 0) {
@@ -3052,10 +3105,8 @@ re_start:
         (void)BIO_flush(fbio);
         BIO_pop(fbio);
         BIO_free(fbio);
-        if (!foundit)
-            BIO_puts(bio_err,
-                "Didn't find STARTTLS in server response,"
-                " trying anyway...\n");
+        if (!starttls_prepare(con, foundit, "Sieve"))
+            goto shut;
         BIO_puts(sbio, "STARTTLS\r\n");
         mbuf_len = BIO_read(sbio, mbuf, BUFSIZZ - 1);
         if (mbuf_len < 0) {
@@ -3131,6 +3182,8 @@ re_start:
         }
         NCONF_free(cnf);
 
+        if (!starttls_prepare(con, 1, "LDAP"))
+            goto shut;
         /* Send SSLRequest packet */
         BIO_write(sbio, ASN1_STRING_get0_data(atyp->value.sequence),
             (int)ssl_request_len);
@@ -3211,6 +3264,10 @@ re_start:
             tty_on = 1;
             if (in_init) {
                 in_init = 0;
+                if (!starttls_mark_complete(con)) {
+                    ret = 1;
+                    goto shut;
+                }
                 if (c_brief) {
                     BIO_puts(bio_err, "CONNECTION ESTABLISHED\n");
                     print_ssl_summary(con);
@@ -3600,6 +3657,7 @@ end:
     if (ret > 0)
         ERR_print_errors(bio_err); /* show any new or remaining errors */
     if (con != NULL) {
+        starttls_report_failure(con);
         if (prexit != 0)
             print_stuff(bio_c_out, con, 1);
         SSL_free(con);
@@ -3646,6 +3704,71 @@ end:
     OSSL_ECHSTORE_free(es);
 #endif
     return ret;
+}
+
+static int starttls_prepare(SSL *con, int declared, const char *protocol)
+{
+    uint64_t declared_capabilities = declared
+        ? SSL_STARTTLS_CAPABILITY_TLS
+        : 0;
+
+    if (!SSL_starttls_set_declared_capabilities(con, declared_capabilities)
+        || !SSL_starttls_upgrade_begin(con, SSL_STARTTLS_CAPABILITY_TLS)) {
+        BIO_printf(bio_err, "Unable to start %s STARTTLS upgrade\n",
+            protocol);
+        return 0;
+    }
+    if (!declared) {
+        SSL_starttls_upgrade_fail(con);
+        BIO_printf(bio_err,
+            "%s server did not declare STARTTLS; refusing to continue\n",
+            protocol);
+        return 0;
+    }
+    return 1;
+}
+
+static int starttls_mark_complete(SSL *con)
+{
+    SSL_STARTTLS_STATE state;
+
+    if (!SSL_starttls_get_state(con, &state) || state.upgrade_attempts == 0
+        || state.upgrade_complete)
+        return 1;
+    if (!SSL_starttls_upgrade_complete(con, SSL_STARTTLS_CAPABILITY_TLS)) {
+        BIO_puts(bio_err,
+            "STARTTLS upgrade did not negotiate the required TLS capability\n");
+        return 0;
+    }
+    return 1;
+}
+
+static void starttls_report_failure(SSL *con)
+{
+    SSL_STARTTLS_STATE state;
+
+    if (con == NULL || !SSL_starttls_get_state(con, &state)
+        || state.upgrade_attempts == 0 || state.upgrade_complete)
+        return;
+
+    SSL_starttls_upgrade_fail(con);
+    if (!SSL_starttls_get_state(con, &state))
+        return;
+
+    if (state.downgraded) {
+        BIO_puts(bio_err,
+            "STARTTLS downgrade detected: server declared TLS but it was not "
+            "negotiated; refusing to continue\n");
+    } else if ((state.declared_capabilities & SSL_STARTTLS_CAPABILITY_TLS)
+               == 0) {
+        BIO_puts(bio_err,
+            "STARTTLS upgrade failed: server did not declare TLS; refusing "
+            "to continue\n");
+    } else {
+        BIO_puts(bio_err,
+            "STARTTLS upgrade failed before negotiation; refusing to "
+            "continue\n");
+    }
 }
 
 static char *ec_curve_name(EVP_PKEY *pkey)

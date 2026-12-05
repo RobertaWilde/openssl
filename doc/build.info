@@ -2539,6 +2539,10 @@ DEPEND[html/man3/SSL_SESSION_get_protocol_version.html]=man3/SSL_SESSION_get_pro
 GENERATE[html/man3/SSL_SESSION_get_protocol_version.html]=man3/SSL_SESSION_get_protocol_version.pod
 DEPEND[man/man3/SSL_SESSION_get_protocol_version.3]=man3/SSL_SESSION_get_protocol_version.pod
 GENERATE[man/man3/SSL_SESSION_get_protocol_version.3]=man3/SSL_SESSION_get_protocol_version.pod
+DEPEND[html/man3/SSL_STARTTLS_STATE.html]=man3/SSL_STARTTLS_STATE.pod
+GENERATE[html/man3/SSL_STARTTLS_STATE.html]=man3/SSL_STARTTLS_STATE.pod
+DEPEND[man/man3/SSL_STARTTLS_STATE.3]=man3/SSL_STARTTLS_STATE.pod
+GENERATE[man/man3/SSL_STARTTLS_STATE.3]=man3/SSL_STARTTLS_STATE.pod
 DEPEND[html/man3/SSL_SESSION_get_time.html]=man3/SSL_SESSION_get_time.pod
 GENERATE[html/man3/SSL_SESSION_get_time.html]=man3/SSL_SESSION_get_time.pod
 DEPEND[man/man3/SSL_SESSION_get_time.3]=man3/SSL_SESSION_get_time.pod
@@ -3739,6 +3743,7 @@ html/man3/SSL_SESSION_get0_peer.html \
 html/man3/SSL_SESSION_get_compress_id.html \
 html/man3/SSL_SESSION_get_protocol_version.html \
 html/man3/SSL_SESSION_get_time.html \
+html/man3/SSL_STARTTLS_STATE.html \
 html/man3/SSL_SESSION_has_ticket.html \
 html/man3/SSL_SESSION_is_resumable.html \
 html/man3/SSL_SESSION_print.html \
@@ -4427,6 +4432,7 @@ man/man3/SSL_SESSION_get0_peer.3 \
 man/man3/SSL_SESSION_get_compress_id.3 \
 man/man3/SSL_SESSION_get_protocol_version.3 \
 man/man3/SSL_SESSION_get_time.3 \
+man/man3/SSL_STARTTLS_STATE.3 \
 man/man3/SSL_SESSION_has_ticket.3 \
 man/man3/SSL_SESSION_is_resumable.3 \
 man/man3/SSL_SESSION_print.3 \

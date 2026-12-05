@@ -627,3 +627,11 @@ SSL_set1_ech_config_list                626	4_0_0	EXIST::FUNCTION:ECH
 SSL_get0_sigalg                         627	4_0_0	EXIST::FUNCTION:
 SSL_get0_shared_sigalg                  628	4_0_0	EXIST::FUNCTION:
 SSL_send_fatal_alert                    ?	4_2_0	EXIST::FUNCTION:
+SSL_starttls_set_declared_capabilities   629	4_2_0	EXIST::FUNCTION:
+SSL_starttls_upgrade_begin              630	4_2_0	EXIST::FUNCTION:
+SSL_starttls_upgrade_complete           631	4_2_0	EXIST::FUNCTION:
+SSL_starttls_upgrade_fail               632	4_2_0	EXIST::FUNCTION:
+SSL_starttls_get_state                  633	4_2_0	EXIST::FUNCTION:
+SSL_starttls_is_downgraded              634	4_2_0	EXIST::FUNCTION:
+SSL_starttls_must_abort                 635	4_2_0	EXIST::FUNCTION:
+SSL_starttls_check_downgrade            636	4_2_0	EXIST::FUNCTION:

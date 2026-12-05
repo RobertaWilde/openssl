@@ -33,6 +33,17 @@ OpenSSL 4.2
 
 ### Changes between 4.1 and 4.2 [xx XXX xxxx]
 
+ * Added STARTTLS downgrade detection.  A per-connection record captures the
+   server's declared capabilities, the capabilities actually negotiated, the
+   capabilities required by the client, the number of upgrade attempts and
+   failure/downgrade flags.  An application can compare the declaration and
+   negotiation before sending plaintext credentials, and must abort if the
+   upgrade was stripped or failed.  `s_client -starttls` now refuses to
+   continue when the server does not advertise the requested upgrade, rejects
+   the upgrade command, or disconnects during the handshake.
+
+   *The OpenSSL Project Authors*
+
  * Added parameter name pointers for faster `OSSL_PARAM` decoding.
 
    *Dr Paul Dale*

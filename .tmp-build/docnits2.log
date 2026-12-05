@@ -1,0 +1,4 @@
+/usr/bin/perl ./util/find-doc-nits -c -n -l -e -i -a
+doc/man3/SSL_STARTTLS_STATE.pod:1: SSL_STARTTLS_STATE missing from SYNOPSIS
+SSL_STARTTLS_CAPABILITY_TLS(3) is supposedly internal (maybe missing from other.syms) but is documented as public
+make: *** [Makefile:5915: doc-nits] Error 1

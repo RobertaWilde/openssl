@@ -1,0 +1,101 @@
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ca.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ca.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ciphers.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ciphers.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-cmp.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-cmp.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-cms.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-cms.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-crl.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-crl.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-crl2pkcs7.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-crl2pkcs7.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-dgst.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-dgst.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-dhparam.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-dhparam.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-dsa.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-dsa.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-dsaparam.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-dsaparam.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ec.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ec.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ech.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ech.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ecparam.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ecparam.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-enc.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-enc.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-gendsa.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-gendsa.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-genpkey.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-genpkey.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-genrsa.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-genrsa.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-kdf.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-kdf.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-list.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-list.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-mac.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-mac.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-nseq.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-nseq.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ocsp.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ocsp.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-passwd.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-passwd.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-pkcs12.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-pkcs12.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-pkcs7.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-pkcs7.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-pkcs8.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-pkcs8.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-pkey.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-pkey.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-pkeyparam.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-pkeyparam.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-pkeyutl.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-pkeyutl.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-prime.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-prime.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-rand.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-rand.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-rehash.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-rehash.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-req.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-req.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-rsa.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-rsa.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-rsautl.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-rsautl.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-s_client.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-s_client.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-s_server.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-s_server.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-s_time.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-s_time.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-skeyutl.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-skeyutl.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-smime.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-smime.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-speed.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-speed.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-spkac.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-spkac.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-srp.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-srp.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-storeutl.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-storeutl.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-ts.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-ts.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-verify.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-verify.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man1/openssl-x509.pod \
+	/usr/bin/perl "-I." "-Idoc" "-Mconfigdata" "-Mconfigdata" "-Mperlvars" "util/dofile.pl" "-oMakefile" doc/man1/openssl-x509.pod.in
+/usr/bin/perl ./util/file-from-stdout.pl doc/man7/openssl_user_macros.pod \
+	/usr/bin/perl "-I." "-Mconfigdata" "-Mconfigdata" "util/dofile.pl" "-oMakefile" doc/man7/openssl_user_macros.pod.in
+/usr/bin/perl ./util/find-doc-nits -c -n -l -e -i -a
+doc/man3/SSL_STARTTLS_STATE.pod:1: SSL_STARTTLS_CAPABILITY_TLS missing from NAME section
+doc/man3/SSL_STARTTLS_STATE.pod:1: SSL_STARTTLS_STATE missing from SYNOPSIS
+SSL_STARTTLS_STATE(3) is supposedly internal (maybe missing from other.syms) but is documented as public
+make: *** [Makefile:5915: doc-nits] Error 1

@@ -125,6 +125,8 @@ SSL_psk_server_cb_func                  datatype
 SSL_psk_use_session_cb_func             datatype
 SSL_set_new_pending_conn_cb_fn          datatype
 SSL_verify_cb                           datatype
+SSL_STARTTLS_STATE                      datatype
+SSL_STARTTLS_CAPABILITY_TLS             define
 UI                                      datatype
 UI_METHOD                               datatype
 UI_STRING                               datatype

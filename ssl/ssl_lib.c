@@ -619,6 +619,7 @@ int ossl_ssl_connection_reset(SSL *s)
     sc->error = 0;
     sc->hit = 0;
     sc->shutdown = 0;
+    memset(&sc->starttls, 0, sizeof(sc->starttls));
     sc->ext.early_data_suppressed = 0;
     sc->ext.early_exporter_ready = 0;
     SSL_SESSION_free(sc->ext.early_data_session);

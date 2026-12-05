@@ -1,0 +1,126 @@
+=pod
+
+=head1 NAME
+
+SSL_STARTTLS_STATE,
+SSL_STARTTLS_CAPABILITY_TLS,
+SSL_starttls_set_declared_capabilities,
+SSL_starttls_upgrade_begin,
+SSL_starttls_upgrade_complete,
+SSL_starttls_upgrade_fail,
+SSL_starttls_get_state,
+SSL_starttls_is_downgraded,
+SSL_starttls_must_abort,
+SSL_starttls_check_downgrade
+- record and detect STARTTLS upgrade downgrades
+
+=head1 SYNOPSIS
+
+ #include <openssl/ssl.h>
+
+ typedef struct ssl_starttls_state_st SSL_STARTTLS_STATE;
+
+ #define SSL_STARTTLS_CAPABILITY_TLS (UINT64_C(1) << 0)
+
+ typedef struct ssl_starttls_state_st {
+     const SSL *session;
+     uint64_t declared_capabilities;
+     uint64_t negotiated_capabilities;
+     uint64_t required_capabilities;
+     unsigned int upgrade_attempts;
+     unsigned int upgrade_failed;
+     unsigned int downgraded;
+     unsigned int upgrade_complete;
+ } SSL_STARTTLS_STATE;
+
+ int SSL_starttls_set_declared_capabilities(SSL *s, uint64_t capabilities);
+ int SSL_starttls_upgrade_begin(SSL *s, uint64_t required_capabilities);
+ int SSL_starttls_upgrade_complete(SSL *s, uint64_t negotiated_capabilities);
+ void SSL_starttls_upgrade_fail(SSL *s);
+ int SSL_starttls_get_state(const SSL *s, SSL_STARTTLS_STATE *state);
+ int SSL_starttls_is_downgraded(const SSL *s);
+ int SSL_starttls_must_abort(const SSL *s);
+ int SSL_starttls_check_downgrade(uint64_t declared_capabilities,
+                                  uint64_t negotiated_capabilities,
+                                  uint64_t required_capabilities);
+
+=head1 DESCRIPTION
+
+STARTTLS upgrades begin in plaintext.  A server usually advertises the
+upgrade capability in a plaintext capability response, after which the client
+sends a protocol-specific upgrade command and starts a TLS handshake.  An
+active attacker can remove the advertisement, reject the command, or close the
+connection during the handshake.  Applications that would otherwise continue
+and send authentication data in plaintext must instead fail closed.
+
+The functions in this file keep a per-B<SSL> connection record containing the
+server's declared capabilities, the capabilities actually negotiated, the
+capabilities required by the client, the number of upgrade attempts, and the
+resulting failure and downgrade flags.  This record is visible through
+SSL_STARTTLS_STATE.
+
+SSL_starttls_set_declared_capabilities() records the capabilities advertised
+by the server.  A zero value means the server made no advertisement.  The
+caller may set the declaration before starting the upgrade, or while the
+upgrade is in progress.  It cannot rewrite a completed record.
+
+SSL_starttls_upgrade_begin() starts an upgrade and records the capabilities
+the client requires.  A connection permits only one STARTTLS transition.
+Repeated calls do not reset the record and return 0.
+
+SSL_starttls_upgrade_complete() records the capabilities actually negotiated.
+It succeeds only when the negotiated capabilities contain all required
+capabilities.  If the server declared a required capability but the
+negotiation did not produce it, the connection is marked as downgraded.
+
+SSL_starttls_upgrade_fail() records that the upgrade failed, for example
+because the peer disconnected during the handshake or command exchange.  If
+the server had declared a required capability, this also marks a downgrade.
+
+SSL_starttls_get_state() copies the current record and associates it with the
+SSL connection B<s>.  SSL_starttls_is_downgraded() reports whether a declared,
+required capability was not negotiated.  SSL_starttls_must_abort() reports
+whether an upgrade was started but not completed.  Applications must not send
+plaintext credentials while SSL_starttls_must_abort() returns 1.
+
+SSL_starttls_check_downgrade() is a side-effect-free comparison of a declared
+capability set, a negotiated capability set, and a required capability set.
+It returns 1 only when the declaration contains a required capability that the
+negotiation does not.
+
+Capability values are application-defined bit masks.  Bit zero is reserved for
+the generic TLS upgrade, SSL_STARTTLS_CAPABILITY_TLS.  A missing
+STARTTLS_CAPABILITY_TLS advertisement is an upgrade failure, but is not
+reported as a declaration/negotiation mismatch by
+SSL_starttls_check_downgrade().
+
+=head1 RETURN VALUES
+
+SSL_starttls_set_declared_capabilities(), SSL_starttls_upgrade_begin(),
+SSL_starttls_upgrade_complete(), SSL_starttls_get_state(),
+SSL_starttls_is_downgraded(), SSL_starttls_must_abort() and
+SSL_starttls_check_downgrade() return 1 for true/success and 0 for
+false/failure.
+
+SSL_starttls_upgrade_fail() does not return a value.
+
+=head1 SEE ALSO
+
+L<SSL_connect(3)>,
+L<SSL_shutdown(3)>,
+L<ssl(7)>
+
+=head1 HISTORY
+
+These functions were added in OpenSSL 4.2.0.
+
+=head1 COPYRIGHT
+
+Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+
+Licensed under the Apache License 2.0 (the "License").  You may not use
+this file except in compliance with the License.  You can obtain a copy
+in the file LICENSE in the source distribution or at
+L<https://www.openssl.org/source/license.html>.
+
+=cut

@@ -1316,6 +1316,21 @@ typedef struct cert_pkey_st CERT_PKEY;
 #define IS_DTLS_LISTENER(ssl) \
     ((ssl) != NULL && (ssl)->type == SSL_TYPE_DTLS_LISTENER)
 
+/*
+ * Per-connection STARTTLS upgrade record.  This deliberately lives next to
+ * the TLS connection state so that a failed or stripped upgrade cannot be
+ * forgotten by an application-level retry.
+ */
+typedef struct ssl_starttls_record_st {
+    uint64_t declared_capabilities;
+    uint64_t negotiated_capabilities;
+    uint64_t required_capabilities;
+    unsigned int upgrade_attempts;
+    unsigned int upgrade_failed;
+    unsigned int downgraded;
+    unsigned int upgrade_complete;
+} SSL_STARTTLS_RECORD;
+
 struct ssl_st {
     int type;
     SSL_CTX *ctx;
@@ -1678,6 +1693,8 @@ struct ssl_connection_st {
     SSL_SESSION *psksession;
     unsigned char *psksession_id;
     size_t psksession_id_len;
+    /* Application-protocol STARTTLS upgrade state and audit record. */
+    SSL_STARTTLS_RECORD starttls;
     /* Default generate session ID callback. */
     GEN_SESSION_CB generate_session_id;
     /*
