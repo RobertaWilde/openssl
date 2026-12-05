@@ -241,6 +241,94 @@ void *TS_TST_INFO_get_ext_d2i(TS_TST_INFO *a, int nid, int *crit, int *idx);
  */
 #define TS_ESS_CERT_ID_CHAIN 0x04
 
+/*
+ * Modes for the logical timestamp monotonicity guard.
+ *
+ * OFF disables monotonicity checks and passes the time callback result
+ * through unchanged. REJECT refuses an issuance whose observed time is earlier
+ * than the last issued time; this is the default mode for a new TS_RESP_CTX.
+ * ANNOTATE records the rollback, emits an audit event and advances the logical
+ * clock by one microsecond so that the timestamp embedded in the response
+ * remains ordered.
+ */
+#define TS_TIME_MONOTONIC_OFF 0
+#define TS_TIME_MONOTONIC_REJECT 1
+#define TS_TIME_MONOTONIC_ANNOTATE 2
+
+/* Outcome of one TS_TIME_GUARD_check() call. */
+#define TS_TIME_ACTION_ACCEPT 0
+#define TS_TIME_ACTION_REJECT 1
+#define TS_TIME_ACTION_ANNOTATE 2
+
+/*
+ * Persistent-in-process logical clock record required by timestamp issuance.
+ * last_sec/last_usec is the last time assigned to an issued timestamp,
+ * sequence is the number of accepted issuances, and rollback_count is the
+ * number of observed wall-clock backwards steps.
+ */
+typedef struct TS_TIME_STATE_st {
+    uint64_t sequence;
+    uint64_t rollback_count;
+    uint64_t annotation_count;
+    int64_t last_sec;
+    int64_t last_usec;
+    int mode;
+} TS_TIME_STATE;
+
+/*
+ * Immutable audit snapshot for a clock rollback. All time fields are expressed
+ * as seconds plus microseconds since the Unix epoch. rollback_delta_us is the
+ * positive distance from the previous logical time to the observed time.
+ */
+typedef struct TS_TIME_ROLLBACK_EVENT_st {
+    uint64_t sequence;
+    uint64_t rollback_count;
+    int mode;
+    int action;
+    int64_t previous_sec;
+    int64_t previous_usec;
+    int64_t observed_sec;
+    int64_t observed_usec;
+    int64_t effective_sec;
+    int64_t effective_usec;
+    int64_t rollback_delta_us;
+} TS_TIME_ROLLBACK_EVENT;
+
+typedef struct TS_TIME_GUARD_st TS_TIME_GUARD;
+typedef void (*TS_TIME_AUDIT_CB)(const TS_TIME_ROLLBACK_EVENT *event,
+    void *arg);
+
+/* Creates a shared logical clock guard with one reference. */
+TS_TIME_GUARD *TS_TIME_GUARD_new(int mode);
+int TS_TIME_GUARD_up_ref(TS_TIME_GUARD *guard);
+void TS_TIME_GUARD_free(TS_TIME_GUARD *guard);
+
+/* Changes the policy used by subsequent checks. */
+int TS_TIME_GUARD_set_mode(TS_TIME_GUARD *guard, int mode);
+
+/* Sets the callback invoked after a rollback event has been recorded. */
+int TS_TIME_GUARD_set_audit_cb(TS_TIME_GUARD *guard,
+    TS_TIME_AUDIT_CB cb, void *arg);
+
+/*
+ * Checks a candidate time against the guard's logical record. On success the
+ * time to encode is returned in out_sec/out_usec. In REJECT mode a rollback
+ * causes zero to be returned and event->action is TS_TIME_ACTION_REJECT.
+ * In ANNOTATE mode the corrected monotonic time is returned.
+ */
+int TS_TIME_GUARD_check(TS_TIME_GUARD *guard, long sec, long usec,
+    long *out_sec, long *out_usec, TS_TIME_ROLLBACK_EVENT *event);
+
+/* Copies the current logical clock record. */
+int TS_TIME_GUARD_get_state(const TS_TIME_GUARD *guard, TS_TIME_STATE *state);
+
+/* Copies the most recent rollback audit event, if any. */
+int TS_TIME_GUARD_get_last_event(const TS_TIME_GUARD *guard,
+    TS_TIME_ROLLBACK_EVENT *event);
+
+/* Clears the sequence, counters and last time without changing policy/callback. */
+void TS_TIME_GUARD_reset(TS_TIME_GUARD *guard);
+
 /* Forward declaration. */
 struct TS_resp_ctx;
 
@@ -310,6 +398,33 @@ int TS_RESP_CTX_set_clock_precision_digits(TS_RESP_CTX *ctx,
     unsigned clock_precision_digits);
 /* At most we accept usec precision. */
 #define TS_MAX_CLOCK_PRECISION_DIGITS 6
+
+/*
+ * Enables or disables monotonic time validation for this response context.
+ * A newly created context uses TS_TIME_MONOTONIC_REJECT. Use
+ * TS_TIME_MONOTONIC_OFF for the historical pass-through behavior.
+ */
+int TS_RESP_CTX_set_time_monotonicity(TS_RESP_CTX *ctx, int mode);
+
+/* Installs a rollback audit callback on the context's logical clock guard. */
+int TS_RESP_CTX_set_time_audit_cb(TS_RESP_CTX *ctx,
+    TS_TIME_AUDIT_CB cb, void *arg);
+
+/*
+ * Attaches a shared guard to the context. The context takes a reference, so
+ * the caller may release its own reference after this call. A shared guard
+ * allows independent response contexts/threads to share one timeline record.
+ */
+int TS_RESP_CTX_set_time_guard(TS_RESP_CTX *ctx, TS_TIME_GUARD *guard);
+TS_TIME_GUARD *TS_RESP_CTX_get_time_guard(const TS_RESP_CTX *ctx);
+
+/* Reads the logical clock record associated with the context. */
+int TS_RESP_CTX_get_time_state(const TS_RESP_CTX *ctx, TS_TIME_STATE *state);
+uint64_t TS_RESP_CTX_get_time_sequence(const TS_RESP_CTX *ctx);
+uint64_t TS_RESP_CTX_get_time_rollback_count(const TS_RESP_CTX *ctx);
+
+/* Resets the context's logical clock record and rollback counters. */
+void TS_RESP_CTX_reset_time_state(TS_RESP_CTX *ctx);
 
 /* Maximum status message length */
 #define TS_MAX_STATUS_LENGTH (1024 * 1024)

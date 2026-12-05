@@ -1724,6 +1724,7 @@ TS_R_BAD_PKCS7_TYPE:132:bad pkcs7 type
 TS_R_BAD_TYPE:133:bad type
 TS_R_CANNOT_LOAD_CERT:137:cannot load certificate
 TS_R_CANNOT_LOAD_KEY:138:cannot load private key
+TS_R_CLOCK_ROLLBACK:140:timestamp clock rollback rejected
 TS_R_CERTIFICATE_VERIFY_ERROR:100:certificate verify error
 TS_R_COULD_NOT_SET_ENGINE:127:could not set engine
 TS_R_COULD_NOT_SET_TIME:115:could not set time

@@ -111,6 +111,12 @@ TS_RESP_CTX *TS_RESP_CTX_new_ex(OSSL_LIB_CTX *libctx, const char *propq)
     ctx->serial_cb = def_serial_cb;
     ctx->time_cb = def_time_cb;
     ctx->extension_cb = def_extension_cb;
+    ctx->time_guard = TS_TIME_GUARD_new(TS_TIME_MONOTONIC_REJECT);
+    if (ctx->time_guard == NULL) {
+        OPENSSL_free(ctx->propq);
+        OPENSSL_free(ctx);
+        return NULL;
+    }
 
     return ctx;
 }
@@ -135,6 +141,7 @@ void TS_RESP_CTX_free(TS_RESP_CTX *ctx)
     ASN1_INTEGER_free(ctx->seconds);
     ASN1_INTEGER_free(ctx->millis);
     ASN1_INTEGER_free(ctx->micros);
+    TS_TIME_GUARD_free(ctx->time_guard);
     OPENSSL_free(ctx);
 }
 
@@ -539,6 +546,8 @@ static TS_TST_INFO *ts_RESP_create_tst_info(TS_RESP_CTX *ctx,
     ASN1_INTEGER *serial = NULL;
     ASN1_GENERALIZEDTIME *asn1_time = NULL;
     long sec, usec;
+    long checked_sec = 0, checked_usec = 0;
+    TS_TIME_ROLLBACK_EVENT rollback_event;
     TS_ACCURACY *accuracy = NULL;
     const ASN1_INTEGER *nonce;
     GENERAL_NAME *tsa_name = NULL;
@@ -551,11 +560,42 @@ static TS_TST_INFO *ts_RESP_create_tst_info(TS_RESP_CTX *ctx,
         goto end;
     if (!TS_TST_INFO_set_msg_imprint(tst_info, ctx->request->msg_imprint))
         goto end;
+
+    if (!ctx->time_cb(ctx, ctx->time_cb_data, &sec, &usec))
+        goto end;
+    if (!TS_TIME_GUARD_check(ctx->time_guard, sec, usec,
+            &checked_sec, &checked_usec, &rollback_event)) {
+        if (rollback_event.action == TS_TIME_ACTION_REJECT) {
+            ERR_raise(ERR_LIB_TS, TS_R_CLOCK_ROLLBACK);
+            if (!TS_RESP_CTX_set_status_info(ctx, TS_STATUS_REJECTION,
+                    "Timestamp clock rollback detected; monotonic time "
+                    "check rejected issuance."))
+                goto end;
+            if (!TS_RESP_CTX_add_failure_info(ctx,
+                    TS_INFO_TIME_NOT_AVAILABLE))
+                goto end;
+        } else {
+            ERR_raise(ERR_LIB_TS, TS_R_COULD_NOT_SET_TIME);
+            if (!TS_RESP_CTX_set_status_info(ctx, TS_STATUS_REJECTION,
+                    "Time callback returned an invalid timestamp."))
+                goto end;
+            if (!TS_RESP_CTX_add_failure_info(ctx,
+                    TS_INFO_TIME_NOT_AVAILABLE))
+                goto end;
+        }
+        goto end;
+    }
+    if (rollback_event.action == TS_TIME_ACTION_ANNOTATE
+        && !TS_RESP_CTX_set_status_info(ctx, TS_STATUS_GRANTED,
+            "Clock rollback detected; logical monotonic time applied and "
+            "rollback event audited."))
+        goto end;
+
     if ((serial = ctx->serial_cb(ctx, ctx->serial_cb_data)) == NULL
         || !TS_TST_INFO_set_serial(tst_info, serial))
         goto end;
-    if (!ctx->time_cb(ctx, ctx->time_cb_data, &sec, &usec)
-        || (asn1_time = TS_RESP_set_genTime_with_precision(NULL, sec, usec,
+    if ((asn1_time = TS_RESP_set_genTime_with_precision(NULL,
+            checked_sec, checked_usec,
                 ctx->clock_precision_digits))
             == NULL
         || !TS_TST_INFO_set_time(tst_info, asn1_time))

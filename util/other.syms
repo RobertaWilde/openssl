@@ -902,6 +902,10 @@ EVP_PKEY_id                             define
 EVP_PKEY_base_id                        define
 SSL_set_retry_verify                    define
 TS_VERIFY_CTX                           define
+TS_TIME_GUARD                           datatype
+TS_TIME_STATE                           datatype
+TS_TIME_ROLLBACK_EVENT                  datatype
+TS_TIME_AUDIT_CB                        datatype
 CMAC_CTX                                define
 OPENSSL_load_u16_be                     inline
 OPENSSL_load_u16_le                     inline

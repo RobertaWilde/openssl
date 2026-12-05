@@ -3,7 +3,16 @@
 =head1 NAME
 
 TS_RESP_CTX_new_ex, TS_RESP_CTX_new,
-TS_RESP_CTX_free - Timestamp response context object creation
+TS_RESP_CTX_free,
+TS_RESP_CTX_set_time_monotonicity,
+TS_RESP_CTX_set_time_audit_cb,
+TS_RESP_CTX_set_time_guard,
+TS_RESP_CTX_get_time_guard,
+TS_RESP_CTX_get_time_state,
+TS_RESP_CTX_get_time_sequence,
+TS_RESP_CTX_get_time_rollback_count,
+TS_RESP_CTX_reset_time_state -
+Timestamp response context and monotonic issuance clock
 
 =head1 SYNOPSIS
 
@@ -12,6 +21,17 @@ TS_RESP_CTX_free - Timestamp response context object creation
  TS_RESP_CTX *TS_RESP_CTX_new_ex(OSSL_LIB_CTX *libctx, const char *propq);
  TS_RESP_CTX *TS_RESP_CTX_new(void);
  void TS_RESP_CTX_free(TS_RESP_CTX *ctx);
+
+ int TS_RESP_CTX_set_time_monotonicity(TS_RESP_CTX *ctx, int mode);
+ int TS_RESP_CTX_set_time_audit_cb(TS_RESP_CTX *ctx,
+     TS_TIME_AUDIT_CB cb, void *arg);
+ int TS_RESP_CTX_set_time_guard(TS_RESP_CTX *ctx, TS_TIME_GUARD *guard);
+ TS_TIME_GUARD *TS_RESP_CTX_get_time_guard(const TS_RESP_CTX *ctx);
+ int TS_RESP_CTX_get_time_state(const TS_RESP_CTX *ctx,
+     TS_TIME_STATE *state);
+ uint64_t TS_RESP_CTX_get_time_sequence(const TS_RESP_CTX *ctx);
+ uint64_t TS_RESP_CTX_get_time_rollback_count(const TS_RESP_CTX *ctx);
+ void TS_RESP_CTX_reset_time_state(TS_RESP_CTX *ctx);
 
 =head1 DESCRIPTION
 
@@ -29,18 +49,53 @@ being used for any operations requiring algorithm fetches.
 TS_RESP_CTX_free() frees the B<TS_RESP_CTX> object I<ctx>.
 If the argument is NULL, nothing is done.
 
+Every new context contains a logical timestamp clock guard. Its record contains
+the last issuance time, issuance sequence number and rollback count. The guard
+is used by TS_RESP_create_response() after the configured time callback returns
+and before the B<genTime> is encoded. A new context uses
+B<TS_TIME_MONOTONIC_REJECT> by default: a candidate time earlier than the last
+issued time causes the response to be rejected with
+B<TS_INFO_TIME_NOT_AVAILABLE>. Use TS_RESP_CTX_set_time_monotonicity() with
+B<TS_TIME_MONOTONIC_ANNOTATE> to record and audit the rollback while assigning
+a monotonic logical time, or B<TS_TIME_MONOTONIC_OFF> to restore the historical
+pass-through behavior.
+
+TS_RESP_CTX_set_time_audit_cb() installs the rollback audit callback on the
+context's guard. TS_RESP_CTX_set_time_guard() attaches a shared
+B<TS_TIME_GUARD> and takes a reference to it; this allows multiple response
+contexts and threads to share one timeline record.
+TS_RESP_CTX_get_time_guard() returns the borrowed guard pointer.
+TS_RESP_CTX_get_time_state() copies the current logical clock record, while
+TS_RESP_CTX_get_time_sequence() and
+TS_RESP_CTX_get_time_rollback_count() return individual counters.
+TS_RESP_CTX_reset_time_state() clears the record and counters.
+
+See L<TS_TIME_GUARD_new(3)> for the complete state, event and mode semantics.
+
 =head1 RETURN VALUES
 
 If the allocation fails, TS_RESP_CTX_new_ex() and TS_RESP_CTX_new() return NULL,
 otherwise it returns a pointer to the newly allocated structure.
 
+The configuration and state accessor functions return 1 on success and 0 on
+failure. TS_RESP_CTX_get_time_guard() returns NULL if I<ctx> is NULL.
+TS_RESP_CTX_get_time_sequence() and
+TS_RESP_CTX_get_time_rollback_count() return zero if the context or its guard
+is unavailable.
+
 =head1 HISTORY
 
 The function TS_RESP_CTX_new_ex() was added in OpenSSL 3.0.
 
+The functions TS_RESP_CTX_set_time_monotonicity(),
+TS_RESP_CTX_set_time_audit_cb(), TS_RESP_CTX_set_time_guard(),
+TS_RESP_CTX_get_time_guard(), TS_RESP_CTX_get_time_state(),
+TS_RESP_CTX_get_time_sequence(), TS_RESP_CTX_get_time_rollback_count() and
+TS_RESP_CTX_reset_time_state() were added in OpenSSL 4.2.
+
 =head1 COPYRIGHT
 
-Copyright 2021-2024 The OpenSSL Project Authors. All Rights Reserved.
+Copyright 2021-2026 The OpenSSL Project Authors. All Rights Reserved.
 
 Licensed under the Apache License 2.0 (the "License").  You may not use
 this file except in compliance with the License.  You can obtain a copy

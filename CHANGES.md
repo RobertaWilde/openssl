@@ -33,6 +33,14 @@ OpenSSL 4.2
 
 ### Changes between 4.1 and 4.2 [xx XXX xxxx]
 
+ * Added logical monotonic-clock validation for RFC 3161 timestamp issuance.
+   Each `TS_RESP_CTX` keeps the required last issuance time, issuance sequence
+   number and rollback count record. A clock rollback is rejected by default;
+   applications can select annotation mode, which records an audit event and
+   assigns a monotonic logical time, or disable the check for legacy behavior.
+   The reference-counted `TS_TIME_GUARD` object can be shared between contexts
+   and threads.
+
  * Added parameter name pointers for faster `OSSL_PARAM` decoding.
 
    *Dr Paul Dale*

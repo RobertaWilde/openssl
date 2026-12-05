@@ -128,6 +128,8 @@ struct TS_resp_ctx {
     void *time_cb_data; /* User data for time_cb. */
     TS_extension_cb extension_cb;
     void *extension_cb_data; /* User data for extension_cb. */
+    /* Logical monotonic clock record and rollback audit state. */
+    TS_TIME_GUARD *time_guard;
     /* These members are used only while creating the response. */
     TS_REQ *request;
     TS_RESP *response;

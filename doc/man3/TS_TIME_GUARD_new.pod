@@ -1,0 +1,142 @@
+=pod
+
+=head1 NAME
+
+TS_TIME_GUARD_new, TS_TIME_GUARD_up_ref, TS_TIME_GUARD_free,
+TS_TIME_GUARD_set_mode, TS_TIME_GUARD_set_audit_cb,
+TS_TIME_GUARD_check, TS_TIME_GUARD_get_state,
+TS_TIME_GUARD_get_last_event, TS_TIME_GUARD_reset,
+TS_TIME_GUARD, TS_TIME_STATE, TS_TIME_ROLLBACK_EVENT,
+TS_TIME_AUDIT_CB -
+logical monotonic clock and rollback audit for timestamp issuance
+
+=head1 SYNOPSIS
+
+ #include <openssl/ts.h>
+
+ typedef struct TS_TIME_STATE_st TS_TIME_STATE;
+ typedef struct TS_TIME_ROLLBACK_EVENT_st TS_TIME_ROLLBACK_EVENT;
+ typedef struct TS_TIME_GUARD_st TS_TIME_GUARD;
+ typedef void (*TS_TIME_AUDIT_CB)(const TS_TIME_ROLLBACK_EVENT *event,
+     void *arg);
+
+ TS_TIME_GUARD *TS_TIME_GUARD_new(int mode);
+ int TS_TIME_GUARD_up_ref(TS_TIME_GUARD *guard);
+ void TS_TIME_GUARD_free(TS_TIME_GUARD *guard);
+ int TS_TIME_GUARD_set_mode(TS_TIME_GUARD *guard, int mode);
+ int TS_TIME_GUARD_set_audit_cb(TS_TIME_GUARD *guard,
+     TS_TIME_AUDIT_CB cb, void *arg);
+ int TS_TIME_GUARD_check(TS_TIME_GUARD *guard, long sec, long usec,
+     long *out_sec, long *out_usec, TS_TIME_ROLLBACK_EVENT *event);
+ int TS_TIME_GUARD_get_state(const TS_TIME_GUARD *guard,
+     TS_TIME_STATE *state);
+ int TS_TIME_GUARD_get_last_event(const TS_TIME_GUARD *guard,
+     TS_TIME_ROLLBACK_EVENT *event);
+ void TS_TIME_GUARD_reset(TS_TIME_GUARD *guard);
+
+=head1 DESCRIPTION
+
+A B<TS_TIME_GUARD> maintains the logical timeline used by RFC 3161 timestamp
+issuance. Its record contains the last assigned issuance time, the issuance
+sequence number and the number of observed clock rollbacks. The guard never
+reads the system clock itself. Every decision is made from the recorded state
+and the seconds/microseconds returned by the configured B<TS_time_cb>
+callback, so the monotonicity decision uses only the logical clock record.
+
+The following modes are supported:
+
+=over 4
+
+=item B<TS_TIME_MONOTONIC_OFF>
+
+The candidate time is returned unchanged and no rollback policy is applied.
+The guard still records accepted sequence and time values.
+
+=item B<TS_TIME_MONOTONIC_REJECT>
+
+This is the default mode for a new L<TS_RESP_CTX_new(3)> context. The first
+candidate initializes the record. A later candidate earlier than the last
+assigned time increments the rollback count and causes
+B<TS_TIME_GUARD_check()> to return zero with an event whose action is
+B<TS_TIME_ACTION_REJECT>. The response layer converts this into a rejection
+with B<TS_INFO_TIME_NOT_AVAILABLE>.
+
+=item B<TS_TIME_MONOTONIC_ANNOTATE>
+
+A rollback increments the rollback and annotation counters and emits an audit
+event. Instead of signing the earlier wall-clock value, the guard assigns the
+previous logical time plus one microsecond. This keeps the embedded
+B<genTime> values ordered while preserving the observed and corrected times
+in the audit event.
+
+=back
+
+C<TS_TIME_STATE> contains C<sequence>, C<rollback_count>,
+C<annotation_count>, C<last_sec>, C<last_usec> and C<mode>. C<sequence> is
+the number of accepted issuances. A rejected check does not consume a
+sequence number.
+
+C<TS_TIME_ROLLBACK_EVENT> contains the sequence and rollback counts at the
+event, the policy mode and action, the previous, observed and effective times
+in seconds and microseconds, and C<rollback_delta_us>, the positive distance
+from the previous logical time to the observed time.
+
+All state transitions are protected by a lock. A guard may be shared by
+several B<TS_RESP_CTX> objects and therefore by concurrent issuance threads
+through L<TS_RESP_CTX_set_time_guard(3)>. The audit callback is invoked after
+the guard lock is released; callbacks that update shared state must provide
+their own synchronization.
+
+B<TS_TIME_GUARD_new()> creates a guard with one reference.
+B<TS_TIME_GUARD_up_ref()> adds a reference and B<TS_TIME_GUARD_free()>
+releases one reference. The guard is freed when the reference count reaches
+zero.
+
+B<TS_TIME_GUARD_set_mode()> changes the policy used by subsequent checks.
+B<TS_TIME_GUARD_set_audit_cb()> installs a callback invoked for reject and
+annotate rollback events. B<TS_TIME_GUARD_get_state()> copies the current
+record, B<TS_TIME_GUARD_get_last_event()> copies the most recent rollback
+event and B<TS_TIME_GUARD_reset()> clears the sequence, counters and last
+time without changing the mode or audit callback.
+
+=head1 RETURN VALUES
+
+B<TS_TIME_GUARD_new()> returns a new guard or NULL on allocation failure.
+
+B<TS_TIME_GUARD_up_ref()>, B<TS_TIME_GUARD_set_mode()>,
+B<TS_TIME_GUARD_set_audit_cb()>, B<TS_TIME_GUARD_get_state()> and
+B<TS_TIME_GUARD_get_last_event()> return 1 on success and 0 on failure.
+
+B<TS_TIME_GUARD_check()> returns 1 when C<out_sec> and C<out_usec> contain
+the time that may be encoded in a timestamp. In B<TS_TIME_MONOTONIC_REJECT>
+mode, a detected rollback returns 0 and fills C<event> with
+B<TS_TIME_ACTION_REJECT>. Invalid time arguments, a NULL output pointer or a
+lock failure also return 0. If C<event> is non-NULL it is initialized for
+every call.
+
+B<TS_TIME_GUARD_free()> and B<TS_TIME_GUARD_reset()> return no value.
+
+=head1 SEE ALSO
+
+L<TS_RESP_CTX_new(3)>, L<openssl-ts(1)>, RFC 3161
+
+=head1 HISTORY
+
+The B<TS_TIME_GUARD_new()>, B<TS_TIME_GUARD_up_ref()>,
+B<TS_TIME_GUARD_free()>, B<TS_TIME_GUARD_set_mode()>,
+B<TS_TIME_GUARD_set_audit_cb()>, B<TS_TIME_GUARD_check()>,
+B<TS_TIME_GUARD_get_state()>, B<TS_TIME_GUARD_get_last_event()> and
+B<TS_TIME_GUARD_reset()> functions, together with B<TS_TIME_STATE>,
+B<TS_TIME_ROLLBACK_EVENT> and B<TS_TIME_AUDIT_CB>, were added in OpenSSL
+4.2.
+
+=head1 COPYRIGHT
+
+Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+
+Licensed under the Apache License 2.0 (the "License").  You may not use
+this file except in compliance with the License.  You can obtain a copy
+in the file LICENSE in the source distribution or at
+L<https://www.openssl.org/source/license.html>.
+
+=cut
