@@ -33,6 +33,16 @@ OpenSSL 4.2
 
 ### Changes between 4.1 and 4.2 [xx XXX xxxx]
 
+ * The secure heap now detects memory-lock failures, including partial page
+   locking, instead of continuing as if the heap were fully protected.  By
+   default a failed lock rejects secure-memory initialization, and secure
+   allocations then fail rather than falling back to swappable memory.  An
+   opt-in unsafe mode keeps the heap usable while marking it unsafe.  Lock
+   and allocation events are recorded with buffer, lock request, lock result,
+   and security level details.
+
+   *The OpenSSL Project*
+
  * Added parameter name pointers for faster `OSSL_PARAM` decoding.
 
    *Dr Paul Dale*

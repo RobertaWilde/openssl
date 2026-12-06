@@ -49,6 +49,7 @@ BOOL
 #include <assert.h>
 #if defined(OPENSSL_SYS_UNIX)
 #include <unistd.h>
+#include <errno.h>
 #endif
 #include <sys/types.h>
 #if defined(OPENSSL_SYS_UNIX)
@@ -64,7 +65,6 @@ BOOL
 #include <sys/syscall.h>
 #if defined(SYS_mlock2)
 #include <linux/mman.h>
-#include <errno.h>
 #endif
 #include <sys/param.h>
 #endif
@@ -96,13 +96,82 @@ BOOL
 static size_t secure_mem_used;
 
 static int secure_mem_initialized;
+static int secure_mem_init_rejected;
+static int secure_mem_policy = CRYPTO_SECMEM_POLICY_REJECT;
+static int secure_mem_security_level = CRYPTO_SECMEM_SECURITY_UNKNOWN;
+static int secure_mem_lock_status = CRYPTO_SECMEM_LOCK_NONE;
+static size_t secure_mem_lock_requested;
+static size_t secure_mem_lock_locked;
+static int secure_mem_lock_error;
 
 static CRYPTO_RWLOCK *sec_malloc_lock = NULL;
+
+typedef struct secmem_lock_info_st {
+    const void *buffer;
+    size_t requested;
+    size_t locked;
+    int status;
+    int error_code;
+} SECMEM_LOCK_INFO;
+
+static CRYPTO_SECMEM_AUDIT_RECORD secmem_audit[CRYPTO_SECMEM_AUDIT_CAPACITY];
+static size_t secmem_audit_pos;
+static size_t secmem_audit_count;
+static uint64_t secmem_audit_sequence;
+
+static void secmem_audit_add(int event, const void *buffer, size_t buffer_size,
+                             size_t lock_request, size_t lock_result,
+                             int lock_status, int security_level,
+                             int error_code, const char *file, int line)
+{
+    CRYPTO_SECMEM_AUDIT_RECORD *record =
+        &secmem_audit[secmem_audit_pos];
+
+    record->buffer = buffer;
+    record->buffer_size = buffer_size;
+    record->lock_request = lock_request;
+    record->lock_result = lock_result;
+    record->lock_status = lock_status;
+    record->security_level = security_level;
+    record->event = event;
+    record->error_code = error_code;
+    record->sequence = ++secmem_audit_sequence;
+    record->file = file;
+    record->line = line;
+
+    secmem_audit_pos = (secmem_audit_pos + 1)
+                       % CRYPTO_SECMEM_AUDIT_CAPACITY;
+    if (secmem_audit_count < CRYPTO_SECMEM_AUDIT_CAPACITY)
+        secmem_audit_count++;
+}
+
+static void secmem_report_lock_failure(const SECMEM_LOCK_INFO *lock_info,
+                                       int security_level, int policy)
+{
+    ERR_raise_data(ERR_LIB_CRYPTO, CRYPTO_R_SECURE_MEMORY_LOCK_FAILURE,
+        "buffer=%p lock_request=%zu lock_result=%zu lock_status=%d "
+        "security_level=%d policy=%d error_code=%d",
+        lock_info->buffer, lock_info->requested, lock_info->locked,
+        lock_info->status, security_level, policy, lock_info->error_code);
+}
+
+static void secmem_record_lock(const SECMEM_LOCK_INFO *lock_info,
+                               int security_level, int policy,
+                               const char *file, int line)
+{
+    secmem_audit_add(CRYPTO_SECMEM_EVENT_LOCK, lock_info->buffer,
+                     lock_info->requested, lock_info->requested,
+                     lock_info->locked, lock_info->status, security_level,
+                     lock_info->error_code, file, line);
+    if (lock_info->status == CRYPTO_SECMEM_LOCK_PARTIAL
+            || lock_info->status == CRYPTO_SECMEM_LOCK_FAILED)
+        secmem_report_lock_failure(lock_info, security_level, policy);
+}
 
 /*
  * These are the functions that must be implemented by a secure heap (sh).
  */
-static int sh_init(size_t size, size_t minsize);
+static int sh_init(size_t size, size_t minsize, SECMEM_LOCK_INFO *lock_info);
 static void *sh_malloc(size_t size);
 static void sh_free(void *ptr);
 static void sh_done(void);
@@ -110,27 +179,96 @@ static size_t sh_actual_size(char *ptr);
 static int sh_allocated(const char *ptr);
 #endif
 
-int CRYPTO_secure_malloc_init(size_t size, size_t minsize)
+int CRYPTO_secure_malloc_init_ex(size_t size, size_t minsize, int policy)
 {
 #ifndef OPENSSL_NO_SECURE_MEMORY
-    int ret = 0;
+    SECMEM_LOCK_INFO lock_info;
+    int ret;
+    int security_level;
+    const char *file = OPENSSL_FILE;
+    int line = OPENSSL_LINE;
 
-    if (!secure_mem_initialized) {
+    memset(&lock_info, 0, sizeof(lock_info));
+    lock_info.status = CRYPTO_SECMEM_LOCK_NONE;
+
+    if (policy != CRYPTO_SECMEM_POLICY_REJECT
+            && policy != CRYPTO_SECMEM_POLICY_ALLOW_UNSAFE)
+        return 0;
+
+    if (secure_mem_initialized)
+        return secure_mem_security_level == CRYPTO_SECMEM_SECURITY_SECURE
+               ? 1 : 2;
+
+    secure_mem_init_rejected = 0;
+    secure_mem_policy = policy;
+    secure_mem_security_level = CRYPTO_SECMEM_SECURITY_UNKNOWN;
+    secure_mem_lock_status = CRYPTO_SECMEM_LOCK_NONE;
+    secure_mem_lock_requested = 0;
+    secure_mem_lock_locked = 0;
+    secure_mem_lock_error = 0;
+
+    if (sec_malloc_lock == NULL)
         sec_malloc_lock = CRYPTO_THREAD_lock_new();
-        if (sec_malloc_lock == NULL)
-            return 0;
-        if ((ret = sh_init(size, minsize)) != 0) {
-            secure_mem_initialized = 1;
-        } else {
-            CRYPTO_THREAD_lock_free(sec_malloc_lock);
-            sec_malloc_lock = NULL;
-        }
+    if (sec_malloc_lock == NULL) {
+        secure_mem_init_rejected = 1;
+        secure_mem_security_level = CRYPTO_SECMEM_SECURITY_REJECTED;
+        secmem_audit_add(CRYPTO_SECMEM_EVENT_REJECT, NULL, size, size, 0,
+                         CRYPTO_SECMEM_LOCK_FAILED,
+                         CRYPTO_SECMEM_SECURITY_REJECTED, 0, file, line);
+        return 0;
     }
 
+    ret = sh_init(size, minsize, &lock_info);
+    if (ret == 0)
+        lock_info.requested = size;
+
+    secure_mem_lock_status = lock_info.status;
+    secure_mem_lock_requested = lock_info.requested;
+    secure_mem_lock_locked = lock_info.locked;
+    secure_mem_lock_error = lock_info.error_code;
+    if (lock_info.status == CRYPTO_SECMEM_LOCK_FULL)
+        security_level = CRYPTO_SECMEM_SECURITY_SECURE;
+    else if (lock_info.status == CRYPTO_SECMEM_LOCK_NONE)
+        security_level = CRYPTO_SECMEM_SECURITY_REJECTED;
+    else
+        security_level = CRYPTO_SECMEM_SECURITY_UNSAFE;
+
+    secmem_record_lock(&lock_info, security_level, policy, file, line);
+
+    if (ret == 0) {
+        secure_mem_init_rejected = 1;
+        secure_mem_security_level = CRYPTO_SECMEM_SECURITY_REJECTED;
+        return 0;
+    }
+    if (lock_info.status != CRYPTO_SECMEM_LOCK_FULL
+            && policy == CRYPTO_SECMEM_POLICY_REJECT) {
+        sh_done();
+        secure_mem_init_rejected = 1;
+        secure_mem_security_level = CRYPTO_SECMEM_SECURITY_REJECTED;
+        return 0;
+    }
+
+    secure_mem_security_level = security_level;
+    secure_mem_initialized = 1;
     return ret;
 #else
+    (void)size;
+    (void)minsize;
+    (void)policy;
     return 0;
 #endif /* OPENSSL_NO_SECURE_MEMORY */
+}
+
+int CRYPTO_secure_malloc_init(size_t size, size_t minsize)
+{
+    return CRYPTO_secure_malloc_init_ex(size, minsize,
+                                        CRYPTO_SECMEM_POLICY_REJECT);
+}
+
+int CRYPTO_secure_malloc_init_with_policy(size_t size, size_t minsize,
+                                          int policy)
+{
+    return CRYPTO_secure_malloc_init_ex(size, minsize, policy);
 }
 
 int CRYPTO_secure_malloc_done(void)
@@ -139,6 +277,13 @@ int CRYPTO_secure_malloc_done(void)
     if (secure_mem_used == 0) {
         sh_done();
         secure_mem_initialized = 0;
+        secure_mem_init_rejected = 0;
+        secure_mem_policy = CRYPTO_SECMEM_POLICY_REJECT;
+        secure_mem_security_level = CRYPTO_SECMEM_SECURITY_UNKNOWN;
+        secure_mem_lock_status = CRYPTO_SECMEM_LOCK_NONE;
+        secure_mem_lock_requested = 0;
+        secure_mem_lock_locked = 0;
+        secure_mem_lock_error = 0;
         CRYPTO_THREAD_lock_free(sec_malloc_lock);
         sec_malloc_lock = NULL;
         return 1;
@@ -162,8 +307,40 @@ void *CRYPTO_secure_malloc(size_t num, const char *file, int line)
     void *ret = NULL;
     size_t actual_size;
     int reason = CRYPTO_R_SECURE_MALLOC_FAILURE;
+    int security_level;
 
     if (!secure_mem_initialized) {
+        if (secure_mem_init_rejected) {
+            size_t lock_request = 0;
+            size_t lock_result = 0;
+            int lock_error = 0;
+
+            if (sec_malloc_lock != NULL
+                    && CRYPTO_THREAD_write_lock(sec_malloc_lock)) {
+                lock_request = secure_mem_lock_requested;
+                lock_result = secure_mem_lock_locked;
+                lock_error = secure_mem_lock_error;
+                secmem_audit_add(CRYPTO_SECMEM_EVENT_REJECT, NULL, num,
+                                 lock_request, lock_result,
+                                 secure_mem_lock_status,
+                                 CRYPTO_SECMEM_SECURITY_REJECTED, lock_error,
+                                 file, line);
+                CRYPTO_THREAD_unlock(sec_malloc_lock);
+            } else {
+                lock_request = secure_mem_lock_requested;
+                lock_result = secure_mem_lock_locked;
+            }
+            if (file != NULL || line != 0) {
+                ERR_new();
+                ERR_set_debug(file, line, NULL);
+                ERR_set_error(ERR_LIB_CRYPTO,
+                              CRYPTO_R_SECURE_MEMORY_UNSAFE,
+                              "secure memory is unavailable: "
+                              "lock request %zu, lock result %zu",
+                              lock_request, lock_result);
+            }
+            return NULL;
+        }
         return CRYPTO_malloc(num, file, line);
     }
     if (!CRYPTO_THREAD_write_lock(sec_malloc_lock)) {
@@ -173,6 +350,13 @@ void *CRYPTO_secure_malloc(size_t num, const char *file, int line)
     ret = sh_malloc(num);
     actual_size = ret ? sh_actual_size(ret) : 0;
     secure_mem_used += actual_size;
+    if (ret != NULL) {
+        security_level = secure_mem_security_level;
+        secmem_audit_add(CRYPTO_SECMEM_EVENT_ALLOC, ret, actual_size,
+                         secure_mem_lock_requested,
+                         secure_mem_lock_locked, secure_mem_lock_status,
+                         security_level, secure_mem_lock_error, file, line);
+    }
     CRYPTO_THREAD_unlock(sec_malloc_lock);
 err:
     if (ret == NULL && (file != NULL || line != 0)) {
@@ -189,7 +373,7 @@ err:
 void *CRYPTO_secure_zalloc(size_t num, const char *file, int line)
 {
 #ifndef OPENSSL_NO_SECURE_MEMORY
-    if (secure_mem_initialized)
+    if (secure_mem_initialized || secure_mem_init_rejected)
         /* CRYPTO_secure_malloc() zeroes allocations when it is implemented */
         return CRYPTO_secure_malloc(num, file, line);
 #endif
@@ -294,6 +478,141 @@ size_t CRYPTO_secure_actual_size(void *ptr)
     return actual_size;
 #else
     return 0;
+#endif
+}
+
+int CRYPTO_secure_malloc_security_level(void)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    int ret = secure_mem_security_level;
+
+    if (sec_malloc_lock != NULL && CRYPTO_THREAD_read_lock(sec_malloc_lock)) {
+        ret = secure_mem_security_level;
+        CRYPTO_THREAD_unlock(sec_malloc_lock);
+    }
+    return ret;
+#else
+    return CRYPTO_SECMEM_SECURITY_UNKNOWN;
+#endif
+}
+
+int CRYPTO_secure_malloc_lock_status(void)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    int ret = secure_mem_lock_status;
+
+    if (sec_malloc_lock != NULL && CRYPTO_THREAD_read_lock(sec_malloc_lock)) {
+        ret = secure_mem_lock_status;
+        CRYPTO_THREAD_unlock(sec_malloc_lock);
+    }
+    return ret;
+#else
+    return CRYPTO_SECMEM_LOCK_NOT_SUPPORTED;
+#endif
+}
+
+int CRYPTO_secure_malloc_policy(void)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    int ret = secure_mem_policy;
+
+    if (sec_malloc_lock != NULL && CRYPTO_THREAD_read_lock(sec_malloc_lock)) {
+        ret = secure_mem_policy;
+        CRYPTO_THREAD_unlock(sec_malloc_lock);
+    }
+    return ret;
+#else
+    return CRYPTO_SECMEM_POLICY_REJECT;
+#endif
+}
+
+size_t CRYPTO_secure_malloc_audit_count(void)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    size_t ret = 0;
+    int locked = 0;
+
+    if (sec_malloc_lock != NULL) {
+        if (!CRYPTO_THREAD_read_lock(sec_malloc_lock))
+            return 0;
+        locked = 1;
+    }
+    ret = secmem_audit_count;
+    if (locked)
+        CRYPTO_THREAD_unlock(sec_malloc_lock);
+    return ret;
+#else
+    return 0;
+#endif
+}
+
+size_t CRYPTO_secure_malloc_audit_capacity(void)
+{
+    return CRYPTO_SECMEM_AUDIT_CAPACITY;
+}
+
+int CRYPTO_secure_malloc_audit_get(size_t index,
+                                   CRYPTO_SECMEM_AUDIT_RECORD *record)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    size_t pos;
+    int locked = 0;
+
+    if (record == NULL)
+        return 0;
+    if (sec_malloc_lock != NULL) {
+        if (!CRYPTO_THREAD_read_lock(sec_malloc_lock))
+            return 0;
+        locked = 1;
+    }
+    if (index >= secmem_audit_count) {
+        if (locked)
+            CRYPTO_THREAD_unlock(sec_malloc_lock);
+        return 0;
+    }
+    pos = (secmem_audit_pos + CRYPTO_SECMEM_AUDIT_CAPACITY
+           - secmem_audit_count + index) % CRYPTO_SECMEM_AUDIT_CAPACITY;
+    *record = secmem_audit[pos];
+    if (locked)
+        CRYPTO_THREAD_unlock(sec_malloc_lock);
+    return 1;
+#else
+    (void)index;
+    (void)record;
+    return 0;
+#endif
+}
+
+int CRYPTO_secure_malloc_audit_last(CRYPTO_SECMEM_AUDIT_RECORD *record)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    size_t count = CRYPTO_secure_malloc_audit_count();
+
+    if (count == 0)
+        return 0;
+    return CRYPTO_secure_malloc_audit_get(count - 1, record);
+#else
+    (void)record;
+    return 0;
+#endif
+}
+
+void CRYPTO_secure_malloc_audit_clear(void)
+{
+#ifndef OPENSSL_NO_SECURE_MEMORY
+    int locked = 0;
+
+    if (sec_malloc_lock != NULL) {
+        if (!CRYPTO_THREAD_write_lock(sec_malloc_lock))
+            return;
+        locked = 1;
+    }
+    memset(secmem_audit, 0, sizeof(secmem_audit));
+    secmem_audit_pos = 0;
+    secmem_audit_count = 0;
+    secmem_audit_sequence = 0;
+    if (locked)
+        CRYPTO_THREAD_unlock(sec_malloc_lock);
 #endif
 }
 
@@ -432,7 +751,100 @@ static void sh_remove_from_list(char *ptr)
     OPENSSL_assert(WITHIN_FREELIST(temp2->p_next) || WITHIN_ARENA(temp2->p_next));
 }
 
-static int sh_init(size_t size, size_t minsize)
+static size_t sh_page_size(void)
+{
+    size_t pgsize = PAGE_SIZE;
+
+#if defined(_SC_PAGE_SIZE) || defined(_SC_PAGESIZE)
+    {
+#if defined(_SC_PAGE_SIZE)
+        long tmppgsize = sysconf(_SC_PAGE_SIZE);
+#else
+        long tmppgsize = sysconf(_SC_PAGESIZE);
+#endif
+        if (tmppgsize > 0)
+            pgsize = (size_t)tmppgsize;
+    }
+#elif defined(_WIN32)
+    {
+        SYSTEM_INFO systemInfo;
+
+        GetSystemInfo(&systemInfo);
+        pgsize = (size_t)systemInfo.dwPageSize;
+    }
+#endif
+
+    return pgsize == 0 ? PAGE_SIZE : pgsize;
+}
+
+static int sh_lock_errno(void)
+{
+#if defined(_WIN32)
+    return (int)GetLastError();
+#else
+    return errno;
+#endif
+}
+
+static int sh_lock_range(char *addr, size_t size)
+{
+#if defined(OPENSSL_SYS_LINUX) && defined(MLOCK_ONFAULT) && defined(SYS_mlock2)
+    if (syscall(SYS_mlock2, addr, size, MLOCK_ONFAULT) == 0)
+        return 0;
+    if (errno != ENOSYS)
+        return -1;
+#endif
+#if defined(_WIN32)
+    return VirtualLock(addr, size) == FALSE ? -1 : 0;
+#else
+    return mlock(addr, size) < 0 ? -1 : 0;
+#endif
+}
+
+static void sh_lock_memory(char *addr, size_t size, size_t pgsize,
+                           SECMEM_LOCK_INFO *lock_info)
+{
+    size_t off = 0;
+    size_t chunk;
+
+    lock_info->buffer = addr;
+    lock_info->requested = size;
+    lock_info->locked = 0;
+    lock_info->error_code = 0;
+    lock_info->status = CRYPTO_SECMEM_LOCK_FAILED;
+
+    if (sh_lock_range(addr, size) == 0) {
+        lock_info->locked = size;
+        lock_info->status = CRYPTO_SECMEM_LOCK_FULL;
+        return;
+    }
+    lock_info->error_code = sh_lock_errno();
+
+    /*
+     * A whole-range request can fail because of RLIMIT_MEMLOCK or a similar
+     * resource cap while a prefix of the range can still be locked.  Probe
+     * page by page so that partial success is distinguished from a complete
+     * failure and can be audited.
+     */
+    while (off < size) {
+        chunk = size - off;
+        if (chunk > pgsize)
+            chunk = pgsize;
+        if (sh_lock_range(addr + off, chunk) != 0) {
+            lock_info->error_code = sh_lock_errno();
+            break;
+        }
+        lock_info->locked += chunk;
+        off += chunk;
+    }
+
+    if (lock_info->locked == size)
+        lock_info->status = CRYPTO_SECMEM_LOCK_FULL;
+    else if (lock_info->locked != 0)
+        lock_info->status = CRYPTO_SECMEM_LOCK_PARTIAL;
+}
+
+static int sh_init(size_t size, size_t minsize, SECMEM_LOCK_INFO *lock_info)
 {
     int ret;
     size_t i;
@@ -440,10 +852,14 @@ static int sh_init(size_t size, size_t minsize)
     size_t aligned;
 #if defined(_WIN32)
     DWORD flOldProtect;
-    SYSTEM_INFO systemInfo;
 #endif
 
     memset(&sh, 0, sizeof(sh));
+    lock_info->buffer = NULL;
+    lock_info->requested = 0;
+    lock_info->locked = 0;
+    lock_info->status = CRYPTO_SECMEM_LOCK_NONE;
+    lock_info->error_code = 0;
 
     /* make sure size is a powers of 2 */
     OPENSSL_assert(size > 0);
@@ -501,24 +917,7 @@ static int sh_init(size_t size, size_t minsize)
         goto err;
 
     /* Allocate space for heap, and two extra pages as guards */
-#if defined(_SC_PAGE_SIZE) || defined(_SC_PAGESIZE)
-    {
-#if defined(_SC_PAGE_SIZE)
-        long tmppgsize = sysconf(_SC_PAGE_SIZE);
-#else
-        long tmppgsize = sysconf(_SC_PAGESIZE);
-#endif
-        if (tmppgsize < 1)
-            pgsize = PAGE_SIZE;
-        else
-            pgsize = (size_t)tmppgsize;
-    }
-#elif defined(_WIN32)
-    GetSystemInfo(&systemInfo);
-    pgsize = (size_t)systemInfo.dwPageSize;
-#else
-    pgsize = PAGE_SIZE;
-#endif
+    pgsize = sh_page_size();
     sh.map_size = pgsize + sh.arena_size + pgsize;
 
 #if !defined(_WIN32)
@@ -572,22 +971,9 @@ static int sh_init(size_t size, size_t minsize)
         ret = 2;
 #endif
 
-#if defined(OPENSSL_SYS_LINUX) && defined(MLOCK_ONFAULT) && defined(SYS_mlock2)
-    if (syscall(SYS_mlock2, sh.arena, sh.arena_size, MLOCK_ONFAULT) < 0) {
-        if (errno == ENOSYS) {
-            if (mlock(sh.arena, sh.arena_size) < 0)
-                ret = 2;
-        } else {
-            ret = 2;
-        }
-    }
-#elif defined(_WIN32)
-    if (VirtualLock(sh.arena, sh.arena_size) == FALSE)
+    sh_lock_memory(sh.arena, sh.arena_size, pgsize, lock_info);
+    if (lock_info->status != CRYPTO_SECMEM_LOCK_FULL)
         ret = 2;
-#else
-    if (mlock(sh.arena, sh.arena_size) < 0)
-        ret = 2;
-#endif
 #ifndef NO_MADVISE
     if (madvise(sh.arena, sh.arena_size, MADV_DONTDUMP) < 0)
         ret = 2;

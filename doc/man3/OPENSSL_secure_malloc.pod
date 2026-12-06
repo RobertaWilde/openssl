@@ -3,7 +3,13 @@
 =head1 NAME
 
 CRYPTO_secure_malloc_init, CRYPTO_secure_malloc_initialized,
-CRYPTO_secure_malloc_done, OPENSSL_secure_malloc, CRYPTO_secure_malloc,
+CRYPTO_secure_malloc_init_ex, CRYPTO_secure_malloc_init_with_policy,
+CRYPTO_secure_malloc_done, CRYPTO_secure_malloc_security_level,
+CRYPTO_secure_malloc_lock_status, CRYPTO_secure_malloc_policy,
+CRYPTO_secure_malloc_audit_count,
+CRYPTO_secure_malloc_audit_capacity, CRYPTO_secure_malloc_audit_get,
+CRYPTO_secure_malloc_audit_last, CRYPTO_secure_malloc_audit_clear,
+OPENSSL_secure_malloc, CRYPTO_secure_malloc,
 OPENSSL_secure_zalloc, CRYPTO_secure_zalloc, OPENSSL_secure_malloc_array,
 CRYPTO_secure_malloc_array, OPENSSL_secure_calloc, CRYPTO_secure_calloc,
 OPENSSL_secure_free, CRYPTO_secure_free, OPENSSL_secure_clear_free,
@@ -16,10 +22,24 @@ CRYPTO_secure_used - secure heap storage
  #include <openssl/crypto.h>
 
  int CRYPTO_secure_malloc_init(size_t size, size_t minsize);
+ int CRYPTO_secure_malloc_init_ex(size_t size, size_t minsize, int policy);
+ int CRYPTO_secure_malloc_init_with_policy(size_t size, size_t minsize,
+                                          int policy);
 
  int CRYPTO_secure_malloc_initialized();
 
  int CRYPTO_secure_malloc_done();
+
+ int CRYPTO_secure_malloc_security_level(void);
+ int CRYPTO_secure_malloc_lock_status(void);
+ int CRYPTO_secure_malloc_policy(void);
+
+ size_t CRYPTO_secure_malloc_audit_count(void);
+ size_t CRYPTO_secure_malloc_audit_capacity(void);
+ int CRYPTO_secure_malloc_audit_get(size_t index,
+                                    CRYPTO_SECMEM_AUDIT_RECORD *record);
+ int CRYPTO_secure_malloc_audit_last(CRYPTO_SECMEM_AUDIT_RECORD *record);
+ void CRYPTO_secure_malloc_audit_clear(void);
 
  void *OPENSSL_secure_malloc(size_t num);
  void *CRYPTO_secure_malloc(size_t num, const char *file, int line);
@@ -72,6 +92,37 @@ allocate from the heap or zero to use a reasonable default value.
 Both C<size> and, if specified, C<minsize> must be a power of two and
 C<minsize> should generally be small, for example 16 or 32.
 C<minsize> must be less than a quarter of C<size> in any case.
+
+CRYPTO_secure_malloc_init_ex() and CRYPTO_secure_malloc_init_with_policy()
+are equivalent and accept a lock-failure policy.  With
+B<CRYPTO_SECMEM_POLICY_REJECT>, which is also the policy used by
+CRYPTO_secure_malloc_init(), the heap is rejected if it cannot be fully
+locked into memory and later secure allocations fail rather than silently
+falling back to ordinary, potentially swappable memory.  With
+B<CRYPTO_SECMEM_POLICY_ALLOW_UNSAFE>, the heap remains usable after a lock
+failure, but its security level is B<CRYPTO_SECMEM_SECURITY_UNSAFE>.
+
+CRYPTO_secure_malloc_security_level() returns one of
+B<CRYPTO_SECMEM_SECURITY_UNKNOWN>, B<CRYPTO_SECMEM_SECURITY_SECURE>,
+B<CRYPTO_SECMEM_SECURITY_UNSAFE>, or B<CRYPTO_SECMEM_SECURITY_REJECTED>.
+CRYPTO_secure_malloc_lock_status() returns one of
+B<CRYPTO_SECMEM_LOCK_NONE>, B<CRYPTO_SECMEM_LOCK_FULL>,
+B<CRYPTO_SECMEM_LOCK_PARTIAL>, B<CRYPTO_SECMEM_LOCK_FAILED>, or
+B<CRYPTO_SECMEM_LOCK_NOT_SUPPORTED>.
+CRYPTO_secure_malloc_policy() returns the configured lock-failure policy.
+
+Every lock request and secure allocation is recorded in a bounded audit
+ring.  A B<CRYPTO_SECMEM_AUDIT_RECORD> contains the buffer address and size,
+the requested and successfully locked byte counts, the lock status, the
+security level, the event type, the operating-system error code, a sequence
+number, and the source file and line for allocation events.  Lock failures
+are also reported through the OpenSSL error queue.
+CRYPTO_secure_malloc_audit_count() returns the number of retained records,
+CRYPTO_secure_malloc_audit_capacity() returns the ring capacity, and
+CRYPTO_secure_malloc_audit_get() copies the record at the zero-based index,
+where index zero is the oldest retained record.
+CRYPTO_secure_malloc_audit_last() copies the newest record.
+CRYPTO_secure_malloc_audit_clear() clears the audit ring.
 
 CRYPTO_secure_malloc_initialized() indicates whether or not the secure
 heap as been initialized and is available.
@@ -132,7 +183,18 @@ secure heap.
 
 CRYPTO_secure_malloc_init() returns 0 on failure, 1 if successful,
 and 2 if successful but the heap could not be protected by memory
-mapping.
+mapping.  When the reject policy is selected and the heap cannot be fully
+locked, 0 is returned and subsequent secure allocations fail.
+CRYPTO_secure_malloc_init_ex() and CRYPTO_secure_malloc_init_with_policy()
+have the same return values.
+
+CRYPTO_secure_malloc_security_level() returns the current security level.
+CRYPTO_secure_malloc_lock_status() returns the result of the most recent
+lock request.
+CRYPTO_secure_malloc_policy() returns the configured policy.
+
+CRYPTO_secure_malloc_audit_get() and CRYPTO_secure_malloc_audit_last()
+return 1 on success or 0 if no record is available.
 
 CRYPTO_secure_malloc_initialized() returns 1 if the secure heap is
 available (that is, if CRYPTO_secure_malloc_init() has been called,
@@ -169,6 +231,9 @@ a B<size_t> in OpenSSL 3.0.
 The OPENSSL_secure_malloc_array(), CRYPTO_secure_malloc_array(),
 OPENSSL_secure_calloc(), and CRYPTO_secure_calloc() functions were added
 in OpenSSL 3.6.
+
+The lock-failure policy, security-level and audit APIs were added in
+OpenSSL 4.2.
 
 =head1 COPYRIGHT
 

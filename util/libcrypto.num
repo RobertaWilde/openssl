@@ -6245,3 +6245,13 @@ OSSL_KDF_PURPOSE_server_cipher_key      ?	4_2_0	EXIST::VARIABLE:
 OSSL_KDF_PURPOSE_server_iv              ?	4_2_0	EXIST::VARIABLE:
 OSSL_KDF_PURPOSE_server_key             ?	4_2_0	EXIST::VARIABLE:
 OSSL_KDF_PURPOSE_server_mac_key         ?	4_2_0	EXIST::VARIABLE:
+CRYPTO_secure_malloc_init_ex            ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_init_with_policy   ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_security_level      ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_lock_status         ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_policy              ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_audit_count         ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_audit_capacity      ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_audit_get           ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_audit_last          ?	4_2_0	EXIST::FUNCTION:
+CRYPTO_secure_malloc_audit_clear         ?	4_2_0	EXIST::FUNCTION:
