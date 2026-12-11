@@ -197,7 +197,7 @@ success or 0 on error.
 
 =head1 SEE ALSO
 
-L<EVP_SKEYMGMT(3)>, L<provider(7)>, L<OSSL_PARAM(3)>
+L<EVP_SKEYMGMT(3)>, L<EVP_SKEY_FAILOVER(3)>, L<provider(7)>, L<OSSL_PARAM(3)>
 
 =head1 HISTORY
 

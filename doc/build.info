@@ -1371,6 +1371,10 @@ DEPEND[html/man3/EVP_SKEYMGMT.html]=man3/EVP_SKEYMGMT.pod
 GENERATE[html/man3/EVP_SKEYMGMT.html]=man3/EVP_SKEYMGMT.pod
 DEPEND[man/man3/EVP_SKEYMGMT.3]=man3/EVP_SKEYMGMT.pod
 GENERATE[man/man3/EVP_SKEYMGMT.3]=man3/EVP_SKEYMGMT.pod
+DEPEND[html/man3/EVP_SKEY_FAILOVER.html]=man3/EVP_SKEY_FAILOVER.pod
+GENERATE[html/man3/EVP_SKEY_FAILOVER.html]=man3/EVP_SKEY_FAILOVER.pod
+DEPEND[man/man3/EVP_SKEY_FAILOVER.3]=man3/EVP_SKEY_FAILOVER.pod
+GENERATE[man/man3/EVP_SKEY_FAILOVER.3]=man3/EVP_SKEY_FAILOVER.pod
 DEPEND[html/man3/EVP_SealInit.html]=man3/EVP_SealInit.pod
 GENERATE[html/man3/EVP_SealInit.html]=man3/EVP_SealInit.pod
 DEPEND[man/man3/EVP_SealInit.3]=man3/EVP_SealInit.pod
@@ -3446,6 +3450,7 @@ html/man3/EVP_RAND.html \
 html/man3/EVP_SIGNATURE.html \
 html/man3/EVP_SKEY.html \
 html/man3/EVP_SKEYMGMT.html \
+html/man3/EVP_SKEY_FAILOVER.html \
 html/man3/EVP_SealInit.html \
 html/man3/EVP_SignInit.html \
 html/man3/EVP_VerifyInit.html \
@@ -4134,6 +4139,7 @@ man/man3/EVP_RAND.3 \
 man/man3/EVP_SIGNATURE.3 \
 man/man3/EVP_SKEY.3 \
 man/man3/EVP_SKEYMGMT.3 \
+man/man3/EVP_SKEY_FAILOVER.3 \
 man/man3/EVP_SealInit.3 \
 man/man3/EVP_SignInit.3 \
 man/man3/EVP_VerifyInit.3 \

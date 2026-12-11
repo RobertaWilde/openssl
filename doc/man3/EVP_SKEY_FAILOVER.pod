@@ -1,0 +1,138 @@
+=pod
+
+=head1 NAME
+
+EVP_SKEY_FAILOVER, EVP_SKEY_REGION_PRIMARY, EVP_SKEY_REGION_STANDBY,
+EVP_SKEY_FAILOVER_new, EVP_SKEY_FAILOVER_free,
+EVP_SKEY_FAILOVER_publish, EVP_SKEY_FAILOVER_get1,
+EVP_SKEY_FAILOVER_get1_ex, EVP_SKEY_FAILOVER_remove,
+EVP_SKEY_FAILOVER_switch, EVP_SKEY_FAILOVER_get_region,
+EVP_SKEY_FAILOVER_get0_libctx, EVP_SKEY_FAILOVER_get_key_count
+- replicate symmetric keys across two regions and switch active region
+
+=head1 SYNOPSIS
+
+ #include <openssl/evp.h>
+
+ typedef struct evp_skey_failover_st EVP_SKEY_FAILOVER;
+
+ #define EVP_SKEY_REGION_PRIMARY 0
+ #define EVP_SKEY_REGION_STANDBY 1
+
+ EVP_SKEY_FAILOVER *EVP_SKEY_FAILOVER_new(OSSL_LIB_CTX *primary_libctx,
+                                          OSSL_LIB_CTX *standby_libctx,
+                                          const char *propquery);
+ void EVP_SKEY_FAILOVER_free(EVP_SKEY_FAILOVER *failover);
+
+ int EVP_SKEY_FAILOVER_publish(EVP_SKEY_FAILOVER *failover,
+                               const char *name, EVP_SKEY *key);
+ EVP_SKEY *EVP_SKEY_FAILOVER_get1(EVP_SKEY_FAILOVER *failover,
+                                  const char *name);
+ EVP_SKEY *EVP_SKEY_FAILOVER_get1_ex(EVP_SKEY_FAILOVER *failover,
+                                     const char *name,
+                                     OSSL_LIB_CTX **libctx);
+ int EVP_SKEY_FAILOVER_remove(EVP_SKEY_FAILOVER *failover,
+                              const char *name);
+
+ int EVP_SKEY_FAILOVER_switch(EVP_SKEY_FAILOVER *failover, int region);
+ int EVP_SKEY_FAILOVER_get_region(const EVP_SKEY_FAILOVER *failover);
+ OSSL_LIB_CTX *EVP_SKEY_FAILOVER_get0_libctx(
+     const EVP_SKEY_FAILOVER *failover);
+ size_t EVP_SKEY_FAILOVER_get_key_count(const EVP_SKEY_FAILOVER *failover);
+
+=head1 DESCRIPTION
+
+B<EVP_SKEY_FAILOVER> maintains an active-active pair of symmetric key
+replicas, one in each of two independent library contexts.  The library
+contexts normally represent the primary and standby regions.  Each region
+must have a provider loaded that supports the key's B<EVP_SKEYMGMT> type.
+
+EVP_SKEY_FAILOVER_new() creates a manager for I<primary_libctx> and
+I<standby_libctx> and initially makes the primary region active.
+I<primary_libctx> and I<standby_libctx> must be different.  I<propquery> is
+copied and is used when fetching the key management implementations in each
+region.  The caller must keep both library contexts alive until the manager is
+freed.
+
+EVP_SKEY_FAILOVER_publish() exports I<key> through its B<EVP_SKEYMGMT> and
+imports two independent copies before making the name visible: one in each
+region.  I<name> is an application-defined stable identifier.  Publishing an
+existing name atomically replaces the previous key and its replicas.  The key
+must be exportable; in particular, opaque keys whose provider does not support
+export cannot be replicated by this API.  Deployment-specific HSM or KMS
+replication must be used for such keys.
+
+The expensive export and import work happens in
+EVP_SKEY_FAILOVER_publish(), not during failover.  Consequently a switch only
+changes the active region index under a lock and does not process key
+material.
+
+EVP_SKEY_FAILOVER_get1() returns an up-refed reference to the key in the
+currently active region.  EVP_SKEY_FAILOVER_get1_ex() does the same and also
+returns the library context belonging to the same active-region snapshot in
+I<*libctx>.  Applications should use EVP_SKEY_FAILOVER_get1_ex() whenever they
+need to fetch a cipher or other algorithm from the active region, as two
+separate lookups could otherwise observe different regions if a switch races
+with them.  The returned key must be freed with EVP_SKEY_free().
+
+EVP_SKEY_FAILOVER_remove() removes a key from both regions.  Existing
+references returned by EVP_SKEY_FAILOVER_get1() or
+EVP_SKEY_FAILOVER_get1_ex() remain valid until they are freed.
+
+EVP_SKEY_FAILOVER_switch() makes I<region> active.  It accepts
+B<EVP_SKEY_REGION_PRIMARY> or B<EVP_SKEY_REGION_STANDBY>.  Switching to the
+already active region is a successful no-op.  A switch is not needed to
+replicate keys: both replicas are maintained at publication time.  This makes
+failover and failback symmetric.
+
+EVP_SKEY_FAILOVER_get_region() returns the active region.
+EVP_SKEY_FAILOVER_get0_libctx() returns the library context for the active
+region.  This function is useful for diagnostics or for operations that do not
+also retrieve a key; use EVP_SKEY_FAILOVER_get1_ex() for an atomic key and
+context pair.
+EVP_SKEY_FAILOVER_get_key_count() returns the number of published names.
+
+=head1 THREADING
+
+All functions except EVP_SKEY_FAILOVER_free() are thread safe for the same
+manager.  Readers take a shared lock and a reference to the selected key.
+Publication, removal, and switching take an exclusive lock only while
+updating the in-memory index.  Key objects themselves are immutable and are
+reference counted, so a reader never observes a partially replaced or freed
+key.
+
+The manager does not own or take a reference to either B<OSSL_LIB_CTX>.
+The caller must ensure that both contexts and their providers outlive the
+manager and all keys obtained from it.
+
+=head1 RETURN VALUES
+
+EVP_SKEY_FAILOVER_new() returns a new manager or NULL on failure.
+
+EVP_SKEY_FAILOVER_publish(), EVP_SKEY_FAILOVER_remove(), and
+EVP_SKEY_FAILOVER_switch() return 1 on success or 0 on failure.
+
+EVP_SKEY_FAILOVER_get1() and EVP_SKEY_FAILOVER_get1_ex() return an up-refed
+key or NULL if the name does not exist or an error occurs.
+
+EVP_SKEY_FAILOVER_get_region() returns the active region or -1 on failure.
+
+EVP_SKEY_FAILOVER_get0_libctx() returns the active library context or NULL on
+failure.
+
+EVP_SKEY_FAILOVER_get_key_count() returns the number of keys or 0 on failure.
+
+=head1 HISTORY
+
+These functions were added in OpenSSL 4.2.
+
+=head1 COPYRIGHT
+
+Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+
+Licensed under the Apache License 2.0 (the "License").  You may not use
+this file except in compliance with the License.  You can obtain a copy
+in the file LICENSE in the source distribution or at
+L<https://www.openssl.org/source/license.html>.
+
+=cut

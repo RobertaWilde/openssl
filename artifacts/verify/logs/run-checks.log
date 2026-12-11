@@ -1,0 +1,20 @@
+$ make test TESTS='test_evp_skey test_evp_skey_failover'
+30-test_evp_skey.t .. ok
+30-test_evp_skey_failover.t .. ok
+Result: PASS
+
+$ make doc-nits
+/usr/bin/perl ../util/find-doc-nits -c -n -l -e -i -a
+(no diagnostics)
+
+$ ./test/evp_skey_failover_test
+1..5
+ok 1 - test_failover_basic
+ok 2 - test_failover_ten_switches_with_update
+# INFO: switch P99: 0.001 ms over 2000 samples
+ok 3 - test_failover_switch_p99
+ok 4 - test_failover_concurrent
+ok 5 - test_failover_errors
+
+$ for i in $(seq 1 100); do ./test/evp_skey_failover_test; done
+SKEY failover checks passed, including 100 stress iterations.

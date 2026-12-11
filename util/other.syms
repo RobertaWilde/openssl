@@ -60,6 +60,9 @@ EVP_RAND_CTX                            datatype
 EVP_SIGNATURE                           datatype
 EVP_SKEYMGMT                            datatype
 EVP_SKEY                                datatype
+EVP_SKEY_FAILOVER                       datatype
+EVP_SKEY_REGION_PRIMARY                 datatype
+EVP_SKEY_REGION_STANDBY                 datatype
 GEN_SESSION_CB                          datatype
 GENERAL_NAME                            datatype
 NAMING_AUTHORITY                        datatype

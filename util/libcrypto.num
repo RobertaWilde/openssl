@@ -6251,3 +6251,13 @@ OSSL_KDF_PURPOSE_server_key             ?	4_2_0	EXIST::VARIABLE:
 OSSL_KDF_PURPOSE_server_mac_key         ?	4_2_0	EXIST::VARIABLE:
 X509_set1_signature_algo                ?	4_2_0	EXIST::FUNCTION:
 X509_set1_signature_value               ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_new                   ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_free                  ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_publish               ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_get1                  ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_get1_ex               ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_remove                ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_switch                ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_get_region            ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_get0_libctx           ?	4_2_0	EXIST::FUNCTION:
+EVP_SKEY_FAILOVER_get_key_count         ?	4_2_0	EXIST::FUNCTION:

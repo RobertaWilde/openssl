@@ -1972,6 +1972,25 @@ int EVP_SKEY_get0_algorithm_id(const EVP_SKEY *skey,
     const unsigned char **oid, size_t *oid_len,
     const unsigned char **params, size_t *params_len);
 
+# define EVP_SKEY_REGION_PRIMARY 0
+# define EVP_SKEY_REGION_STANDBY 1
+
+EVP_SKEY_FAILOVER *EVP_SKEY_FAILOVER_new(OSSL_LIB_CTX *primary_libctx,
+    OSSL_LIB_CTX *standby_libctx, const char *propquery);
+void EVP_SKEY_FAILOVER_free(EVP_SKEY_FAILOVER *failover);
+int EVP_SKEY_FAILOVER_publish(EVP_SKEY_FAILOVER *failover, const char *name,
+    EVP_SKEY *key);
+EVP_SKEY *EVP_SKEY_FAILOVER_get1(EVP_SKEY_FAILOVER *failover,
+    const char *name);
+EVP_SKEY *EVP_SKEY_FAILOVER_get1_ex(EVP_SKEY_FAILOVER *failover,
+    const char *name, OSSL_LIB_CTX **libctx);
+int EVP_SKEY_FAILOVER_remove(EVP_SKEY_FAILOVER *failover, const char *name);
+int EVP_SKEY_FAILOVER_switch(EVP_SKEY_FAILOVER *failover, int region);
+int EVP_SKEY_FAILOVER_get_region(const EVP_SKEY_FAILOVER *failover);
+OSSL_LIB_CTX *EVP_SKEY_FAILOVER_get0_libctx(
+    const EVP_SKEY_FAILOVER *failover);
+size_t EVP_SKEY_FAILOVER_get_key_count(const EVP_SKEY_FAILOVER *failover);
+
 /*
  * The seemingly redundant expression (char *)(strstr(curve, "")) serves to
  * cast const char * to char *, while avoiding accidental casting of improper

@@ -1,0 +1,21 @@
+{
+  "uid": "82184",
+  "feature": "EVP_SKEY cross-region failover",
+  "switch_samples": 2000,
+  "switch_p99_ms": 0.001,
+  "switch_p99_limit_ms": 500,
+  "consecutive_switches_checked": 10,
+  "concurrent_reader_decryptions": 2000,
+  "concurrent_switches": 20000,
+  "concurrent_publishes": 200,
+  "stress_iterations": 100,
+  "tests": {
+    "test_failover_basic": "pass",
+    "test_failover_ten_switches_with_update": "pass",
+    "test_failover_switch_p99": "pass",
+    "test_failover_concurrent": "pass",
+    "test_failover_errors": "pass"
+  },
+  "regression_evp_skey": "pass",
+  "doc_nits": "pass"
+}
